@@ -1,0 +1,44 @@
+﻿@page
+@model HisCar.Pages.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+
+}
+
+<link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Вход</h1>
+
+            <form method="post">
+                <input asp-for="Login" type="text" placeholder="Логин" />
+                <input asp-for="Password" type="password" placeholder="Пароль" />
+
+                <button type="submit">Войти</button>
+            </form>
+
+            <p>Нет аккаунта?</p>
+            <p><a href="/Register">Зарегистрироваться</a></p>
+        </div>
+
+        <div class="copyright">© 2026 Arcsil Co.</div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.PopupMessage))
+    {
+        <div class="popup-wrapper">
+            <div class="popup">
+                <h3>Ошибка</h3>
+                <p>@Model.PopupMessage</p>
+
+                <button type="button"
+                        onclick="this.closest('.popup-wrapper').remove()">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    }
+
+</body>

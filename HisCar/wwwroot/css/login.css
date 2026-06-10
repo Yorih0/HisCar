@@ -1,0 +1,162 @@
+﻿/* ========== Цветовые переменные (вверху для простоты) ========== */
+:root {
+    --bg: #e8e8e8;
+    --card-bg: #d9d9d9;
+    --card-shadow: rgba(0,0,0,0.25);
+    --text: #000000;
+    --muted: #444444;
+    --placeholder: #999999;
+    --accent: #075F67;
+    --switch-track: #787878;
+    --switch-thumb: #303030;
+    --focus-ring: rgba(255,255,255,0.3);
+}
+
+/* Popup уведомление */
+.popup-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.35);
+    z-index: 200;
+}
+.popup {
+    width: 360px;
+    background: var(--card-bg);
+    color: var(--text);
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    text-align: center;
+}
+.popup h3{margin-bottom:1rem;font-size:1.8rem}
+.popup p{font-size:1.4rem;color:var(--muted);margin-bottom:1.6rem}
+.popup .actions{display:flex;gap:1rem;justify-content:center}
+.popup .btn{padding:.8rem 1.6rem;border-radius:.8rem;border:none;cursor:pointer}
+.popup .btn-close{background:#e0e0e0;color:#000}
+.popup .btn-ok{background:var(--accent);color:#fff}
+
+/* Тёмная тема переопределяет переменные */
+html.dark-mode {
+    --bg: #1a1a1a;
+    --card-bg: #2c2c2c;
+    --card-shadow: rgba(0,0,0,0.5);
+    --text: #ffffff;
+    --muted: #cccccc;
+    --placeholder: #888888;
+    --accent: #4ab3bd;
+    --switch-track: #4a4a4a;
+    --switch-thumb: #1a1a1a;
+    --focus-ring: rgba(255,255,255,0.06);
+}
+
+/* Базовая типографика и лэйаут */
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:62.5%}
+body{font-family:"Rubik","Helvetica",sans-serif;background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;transition:background-color .3s}
+.container{width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center}
+
+/* Карточка формы */
+.card{width:424px;padding:6rem 3.2rem 4rem;background:var(--card-bg);border-radius:2.3rem;box-shadow:0 4px 4px var(--card-shadow);text-align:center;transition:background-color .3s,color .3s}
+.card h1{font-size:3.6rem;font-weight:600;color:var(--text);margin-bottom:4.8rem;text-shadow:0 4px 4px rgba(0,0,0,.08)}
+
+/* Инпуты */
+.card input{width:100%;height:4.6rem;padding:0 2rem;margin-bottom:2rem;background:var(--card-bg);border:1.5px solid rgba(0,0,0,.25);border-radius:2.3rem;box-shadow:0 4px 4px var(--card-shadow);font-family:inherit;font-size:1.6rem;color:var(--text);outline:none;transition:background .2s,border-color .2s,color .2s}
+.card input::placeholder{color:var(--placeholder);font-weight:500}
+.card input:focus{background:var(--card-bg);box-shadow:0 0 0 .2rem var(--focus-ring)}
+
+/* Кнопки */
+.card button{width:100%;height:4.6rem;margin:1rem 0 3.2rem;background:var(--text);color:var(--card-bg);border:none;border-radius:2.3rem;box-shadow:0 4px 4px var(--card-shadow);font-family:inherit;font-size:1.5rem;font-weight:500;cursor:pointer;transition:transform .15s,background .2s}
+.card button:hover{transform:scale(1.02)}
+.card button:disabled{opacity:.6;cursor:not-allowed;transform:none}
+/*.link-button {
+    background: none;
+    border: none;*/
+/*    color: color(--text);*/
+    /*text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    font: inherit;
+}исправить в */
+
+/* Текст и ссылки */
+.card p{font-size:1.4rem;color:var(--muted)}
+.card p a{font-size:1.6rem;font-weight:500;color:var(--text);text-decoration:none}
+.card p a:hover{color:rgba(0,0,0,.6)}
+
+.copyright{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);font-size:1rem;color:var(--muted);white-space:nowrap}
+
+/* Переключатель темы (маленький, переиспользуемый) */
+.theme-switch{position:fixed;top:2rem;right:2rem;width:8rem;height:3rem;cursor:pointer;z-index:100}
+.switch-track{position:absolute;width:100%;height:100%;background:var(--switch-track);border-radius:.6rem}
+.switch-thumb{position:absolute;width:4rem;height:100%;left:0;background:var(--switch-thumb);border-radius:.6rem;transition:transform .3s}
+.theme-switch.active .switch-thumb{transform:translateX(4rem)}
+.switch-icon{position:absolute;width:2.2rem;height:2.2rem;top:.4rem;z-index:1;pointer-events:none}
+.icon-sun{left:.5rem}.icon-moon{right:.5rem}
+.switch-icon svg{position:absolute;width:100%;height:100%;transition:opacity .25s,transform .25s}
+.icon-moon svg{opacity:0;transform:scale(.5)}.icon-sun svg{opacity:1;transform:scale(1)}
+.theme-switch.active .icon-sun svg{opacity:0;transform:scale(.5)}
+.theme-switch.active .icon-moon svg{opacity:1;transform:scale(1)}
+
+/* Контролы подтверждения/кода */
+.email-info{font-size:1.4rem;color:var(--muted);margin-bottom:.8rem}
+.email-address{font-size:1.8rem;font-weight:600;color:var(--accent);margin-bottom:3.2rem;word-break:break-all}
+.code-container{display:flex;gap:1.2rem;justify-content:center;margin-bottom:2rem}
+.code-input{width:5.5rem;height:6rem;text-align:center;font-size:2.4rem;font-weight:600;padding:0;margin-bottom:0}
+.code-input::-webkit-inner-spin-button,.code-input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.code-input[type=number]{-moz-appearance:textfield}
+
+.resend{margin-top:2rem}
+.resend p{font-size:1.3rem;color:var(--muted)}
+.resend p a{font-size:1.4rem;font-weight:500;color:var(--text);text-decoration:underline;cursor:pointer;margin-left:.4rem}
+
+.timer{font-size:1.2rem;color:var(--placeholder);margin-top:1.2rem}
+.timer span{font-weight:600;color:var(--accent)}
+
+.error-message{font-size:1.2rem;color:#e74c3c;margin-top:-1.2rem;margin-bottom:1.2rem;display:none}
+.error-message.show{display:block}
+.success-message{font-size:1.2rem;color:#27ae60;margin-top:-1.2rem;margin-bottom:1.2rem;display:none}
+.success-message.show{display:block}
+
+body.dark-mode .code-input {
+    background-color: #2c2c2c;
+    border-color: #666666;
+    color: #ffffff;
+}
+
+    body.dark-mode .code-input:focus {
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+body.dark-mode .resend p {
+    color: #cccccc;
+}
+
+    body.dark-mode .resend p a {
+        color: #ffffff;
+    }
+
+        body.dark-mode .resend p a:hover {
+            color: #aaaaaa;
+        }
+
+body.dark-mode .timer {
+    color: #888888;
+}
+
+    body.dark-mode .timer span {
+        color: #4ab3bd;
+    }
+
+body.dark-mode .error-message {
+    color: #e74c3c;
+}
+
+body.dark-mode .success-message {
+    color: #27ae60;
+}

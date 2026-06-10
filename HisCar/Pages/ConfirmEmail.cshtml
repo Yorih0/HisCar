@@ -1,0 +1,53 @@
+﻿@page
+@model HisCar.Pages.ConfirmEmailModel
+@{
+    ViewData["Title"] = "Подтверждение";
+}
+
+<link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>Подтверждение</h1>
+
+            <p class="email-info">Код отправлен на почту</p>
+            <p class="email-address" id="emailAddress">@Model.EmailAddress</p>
+
+            
+            <form method="post" id="confirmForm">
+                <input type="text" id="codeInput" name="Code"
+                       placeholder="Введите код" maxlength="6"
+                       asp-for="Code" />
+
+                <button type="submit" id="verifyBtn">Подтвердить</button>
+            </form>
+
+            <div class="resend">
+                <p>
+                    Не пришел код? 
+                    <form method="post" asp-page-handler="Resend">
+                        <button type="submit" id="resendLink" class="link-button">Отправить снова</button>
+                    </form>
+                </p>
+                <p class="timer-text" id="timerText" style="display: none;">Отправить повторно через <span id="timerCount">60</span> сек</p>
+            </div>
+        </div>
+
+        <div class="copyright">© 2026 Arcsil Co.</div>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.PopupMessage))
+    {
+        <div class="popup-wrapper">
+            <div class="popup">
+                <h3>Ошибка</h3>
+                <p>@Model.PopupMessage</p>
+
+                <button type="button"
+                        onclick="this.closest('.popup-wrapper').remove()">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    }
+
+    </body>

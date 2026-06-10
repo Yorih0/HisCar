@@ -1,0 +1,35 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <script>
+        // Apply saved theme as early as possible to avoid white flash on navigation/refresh
+        (function() {
+            try {
+                var theme = localStorage.getItem('theme');
+                if (theme === 'dark') document.documentElement.classList.add('dark-mode');
+            } catch (e) { /* ignore */ }
+        })();
+    </script>
+    <style>
+        /* minimal inline styles to prevent flash before external CSS loads */
+        html, body { background-color: #ffffff; }
+        .dark-mode { background-color: #1a1a1a !important; }
+    </style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HisCar</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/meyer-reset/2.0/reset.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Rubik:500,400,600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <partial name="_Header" />
+    <main role="main" style="">
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

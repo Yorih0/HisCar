@@ -1,0 +1,29 @@
+@page
+@model HisCar.Pages.ProfileModel
+@{
+	ViewData["Title"] = "Профиль";
+}
+
+<link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+
+<body>
+	<div class="container">
+		<div class="card">
+			<h1>Профиль</h1>
+
+			@if (Model.IsAuthenticated)
+			{
+				<p>Привет, @Model.Login</p>
+				<p>Роль: @Model.Role</p>
+			}
+			else
+			{
+				<p>Вы не аутентифицированы.</p>
+			}
+
+			<form method="post" asp-page-handler="Logout">
+				<button type="submit">Выйти</button>
+			</form>
+		</div>
+	</div>
+</body>
