@@ -15,6 +15,13 @@ public class MailService
 
         int code = Random.Shared.Next(100000, 1000000);
 
+        if (TestData(email)) 
+        {
+            Console.WriteLine(code);
+            _codes[email] = (code, DateTime.UtcNow.AddMinutes(7));
+            return new Response("Отправка кода для тестовых почт", "Код подтверждения находиться в консоли", true); 
+        }
+
         string smtpServer = "smtp.gmail.com";
         int smtpPort = 587;
 
@@ -56,7 +63,7 @@ public class MailService
             using SmtpClient smtp = new SmtpClient(smtpServer, smtpPort);
             smtp.EnableSsl = true;
             smtp.Credentials = new NetworkCredential(from, password);
-            smtp.Timeout = 10000; // Таймаут 10 секунд
+            smtp.Timeout = 10000;
 
             smtp.Send(msg);
 
@@ -162,5 +169,10 @@ public class MailService
             return false;
 
         return _codes.Remove(email);
+    }
+
+    public bool TestData(string email) 
+    {
+        return email.Contains("@example.com") ? true : false;  
     }
 }

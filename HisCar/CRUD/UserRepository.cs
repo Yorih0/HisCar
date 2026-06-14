@@ -24,10 +24,12 @@ public class UserRepository
 
         if (!File.Exists(_filePath))
         {
+            var defaultUsers = CreateDefaultUsers();
+
             File.WriteAllText(
                 _filePath,
                 JsonSerializer.Serialize(
-                    new List<User>(),
+                    defaultUsers,
                     new JsonSerializerOptions
                     {
                         WriteIndented = true
@@ -35,6 +37,37 @@ public class UserRepository
         }
 
         LoadData();
+    }
+
+    private List<User> CreateDefaultUsers()
+    {
+        var defaultUsers = new List<User>();
+
+        var admin = new User
+        {
+            Id = 1,
+            Login = "admin",
+            Email = "admin@example.com",
+            PasswordHash = HashPassword("admin123"),
+            CreatedAt = DateTime.UtcNow,
+            Role = "admin",
+            Favorites = new List<int>(),
+        };
+        defaultUsers.Add(admin);
+
+        var user = new User
+        {
+            Id = 2,
+            Login = "user",
+            Email = "user@example.com",
+            PasswordHash = HashPassword("user123"),
+            CreatedAt = DateTime.UtcNow,
+            Role = "user",
+            Favorites = new List<int>(),
+        };
+        defaultUsers.Add(user);
+
+        return defaultUsers;
     }
 
     private void LoadData()
@@ -51,7 +84,8 @@ public class UserRepository
             _users,
             new JsonSerializerOptions
             {
-                WriteIndented = true
+                WriteIndented = true,
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
             });
 
         File.WriteAllText(_filePath, json);
@@ -241,7 +275,6 @@ public class UserRepository
             user.CreatedAt = DateTime.UtcNow;
             user.Role = "user";
             user.Favorites = new List<int>();
-            user.Preferences = new UserPreferences();
             _users.Add(user);
             SaveData();
 
@@ -285,7 +318,6 @@ public class UserRepository
             {
                 existing.Login = user.Login;
                 existing.Email = user.Email;
-                existing.Preferences = user.Preferences;
                 SaveData();
                 return new Response("Обновление пользователя: Успех", $"Пользователь с ID {user.Id} обновлён", true);
             }

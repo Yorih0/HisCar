@@ -50,8 +50,9 @@ public class Material
     [JsonPropertyName("video_urls")]
     public List<string> VideoUrls { get; set; } = new();
 
+    [JsonConverter(typeof(JsonStringEnumConverter))]
     [JsonPropertyName("status")]
-    public string Status { get; set; } = string.Empty; // "pending", "verified", "rejected"
+    public MaterialStatus Status { get; set; } = MaterialStatus.Pending;
 
     [JsonPropertyName("views")]
     public int Views { get; set; }

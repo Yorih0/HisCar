@@ -5,21 +5,79 @@ public class TypesMaterialRepository
     private readonly string _filePath;
     private List<TypesMaterial> _types;
 
-    public TypesMaterialRepository(string filePath)
+    public TypesMaterialRepository(string fileName)
     {
-        _filePath = filePath;
+        string dataFolder = Path.Combine(AppContext.BaseDirectory, "Data");
+
+        if (!Directory.Exists(dataFolder))
+            Directory.CreateDirectory(dataFolder);
+
+        _filePath = Path.Combine(dataFolder, fileName);
+
+        if (!File.Exists(_filePath))
+        {
+            var defaultTypes = CreateDefaultTypes();
+
+            File.WriteAllText(
+                _filePath,
+                JsonSerializer.Serialize(
+                    defaultTypes,
+                    new JsonSerializerOptions
+                    {
+                        WriteIndented = true
+                    }));
+        }
+
         LoadData();
+    }
+
+    private List<TypesMaterial> CreateDefaultTypes()
+    {
+        return new List<TypesMaterial>
+    {
+        new TypesMaterial
+        {
+            Id = 1,
+            Name = "Автомобиль"
+        },
+        new TypesMaterial
+        {
+            Id = 2,
+            Name = "Новость"
+        },
+        new TypesMaterial
+        {
+            Id = 3,
+            Name = "Событие"
+        }
+    };
     }
 
     private void LoadData()
     {
+        if (!File.Exists(_filePath))
+        {
+            _types = new();
+            return;
+        }
+
         var json = File.ReadAllText(_filePath);
-        _types = JsonSerializer.Deserialize<List<TypesMaterial>>(json) ?? new List<TypesMaterial>();
+
+        _types =
+            JsonSerializer.Deserialize<List<TypesMaterial>>(json)
+            ?? new List<TypesMaterial>();
     }
 
     private void SaveData()
     {
-        var json = JsonSerializer.Serialize(_types, new JsonSerializerOptions { WriteIndented = true });
+        var json = JsonSerializer.Serialize(
+            _types,
+            new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            });
+
         File.WriteAllText(_filePath, json);
     }
 

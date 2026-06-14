@@ -74,11 +74,6 @@ namespace HisCar.Pages
                         return RedirectToPage();
                     }
 
-                    Response.Cookies.Delete("login");
-                    Response.Cookies.Delete("email");
-                    Response.Cookies.Delete("password");
-                    Response.Cookies.Delete("action");
-
                     token = Manager.JwtService.GenerateToken(newUser);
                 }
                 else if(action == "login")
@@ -116,10 +111,6 @@ namespace HisCar.Pages
                         return RedirectToPage();
                     }
 
-                    Response.Cookies.Delete("login");
-                    Response.Cookies.Delete("password");
-                    Response.Cookies.Delete("action");
-
                     token = Manager.JwtService.GenerateToken(user);
                 }
 
@@ -132,7 +123,11 @@ namespace HisCar.Pages
                         Expires = DateTimeOffset.UtcNow.AddDays(7)
                     });
 
-                
+
+                Response.Cookies.Delete("login");
+                Response.Cookies.Delete("email");
+                Response.Cookies.Delete("password");
+                Response.Cookies.Delete("action");
 
                 return RedirectToPage("/Index");
             }

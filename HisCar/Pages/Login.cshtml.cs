@@ -67,8 +67,16 @@ namespace HisCar.Pages
                     return RedirectToPage();
                 }
 
+                var mailResponse = Manager.MailService.SendCode(user.Email.Trim());
+
+                if (!mailResponse.IsSuccess)
+                {
+                    PopupMessage = mailResponse.Message ?? "Ошибка при отправке письма";
+                    return RedirectToPage();
+                }
                 Response.Cookies.Append("action", "login");
                 Response.Cookies.Append("login", Login);
+                Response.Cookies.Append("email", user.Email);
                 Response.Cookies.Append("password", Password);
 
                 return RedirectToPage("/ConfirmEmail");

@@ -1,11 +1,5 @@
 ﻿using System.Text.Json.Serialization;
 
-public class UserPreferences
-{
-    [JsonPropertyName("theme")]
-    public string? Theme { get; set; }
-}
-
 public class User
 {
     [JsonPropertyName("id")]
@@ -28,9 +22,6 @@ public class User
 
     [JsonPropertyName("favorites")]
     public List<int> Favorites { get; set; } = new();
-
-    [JsonPropertyName("preferences")]
-    public UserPreferences Preferences { get; set; } = new();
 }
 
 public enum UserRole

@@ -5,21 +5,120 @@ public class CommentRepository
     private readonly string _filePath;
     private List<Comment> _comments;
 
-    public CommentRepository(string filePath)
+    public CommentRepository(string fileName)
     {
-        _filePath = filePath;
+        string dataFolder = Path.Combine(AppContext.BaseDirectory, "Data");
+
+        if (!Directory.Exists(dataFolder))
+            Directory.CreateDirectory(dataFolder);
+
+        _filePath = Path.Combine(dataFolder, fileName);
+
+        if (!File.Exists(_filePath))
+        {
+            var defaultComments = CreateDefaultComments();
+
+            File.WriteAllText(
+                _filePath,
+                JsonSerializer.Serialize(
+                    defaultComments,
+                    new JsonSerializerOptions
+                    {
+                        WriteIndented = true
+                    }));
+        }
+
         LoadData();
+    }
+
+    private List<Comment> CreateDefaultComments()
+    {
+        return new List<Comment>
+    {
+        new Comment
+        {
+            Id = 1,
+            AuthorId = 2,
+            MaterialId = 1,
+
+            Content = "Очень интересная статья про Mustang.",
+
+            ParentId = null,
+
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+
+            IsEdited = false,
+            IsApproved = true,
+
+            LikesBy = new List<int> { 1 }
+        },
+
+        new Comment
+        {
+            Id = 2,
+            AuthorId = 1,
+            MaterialId = 1,
+
+            Content = "Согласен, одна из лучших моделей Ford.",
+
+            ParentId = 1,
+
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+
+            IsEdited = false,
+            IsApproved = true,
+
+            LikesBy = new List<int>()
+        },
+
+        new Comment
+        {
+            Id = 3,
+            AuthorId = 2,
+            MaterialId = 2,
+
+            Content = "Toyota Supra навсегда останется легендой.",
+
+            ParentId = null,
+
+            CreatedAt = DateTime.UtcNow,
+            UpdatedAt = DateTime.UtcNow,
+
+            IsEdited = false,
+            IsApproved = true,
+
+            LikesBy = new List<int> { 1 }
+        }
+    };
     }
 
     private void LoadData()
     {
+        if (!File.Exists(_filePath))
+        {
+            _comments = new();
+            return;
+        }
+
         var json = File.ReadAllText(_filePath);
-        _comments = JsonSerializer.Deserialize<List<Comment>>(json) ?? new List<Comment>();
+
+        _comments =
+            JsonSerializer.Deserialize<List<Comment>>(json)
+            ?? new List<Comment>();
     }
 
     private void SaveData()
     {
-        var json = JsonSerializer.Serialize(_comments, new JsonSerializerOptions { WriteIndented = true });
+        var json = JsonSerializer.Serialize(
+            _comments,
+            new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            });
+
         File.WriteAllText(_filePath, json);
     }
 
@@ -38,6 +137,21 @@ public class CommentRepository
 
     public List<Comment> GetReplies(int parentId) =>
         _comments.Where(c => c.ParentId == parentId).ToList();
+
+    public bool Exists(int id) => _comments.Any(c => c.Id == id);
+
+    public int GetCommentsCount(int materialId) => _comments.Count(c =>
+            c.MaterialId == materialId &&
+            c.IsApproved);
+
+    public List<Comment> GetApprovedComments(int materialId) => _comments
+            .Where(c => c.MaterialId == materialId && c.IsApproved)
+            .OrderBy(c => c.CreatedAt)
+            .ToList();
+
+    public List<Comment> GetPendingComments() => _comments
+            .Where(c => !c.IsApproved)
+            .ToList();
 
     public void Add(Comment comment)
     {

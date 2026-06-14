@@ -5,21 +5,150 @@ public class MaterialRepository
     private readonly string _filePath;
     private List<Material> _materials;
 
-    public MaterialRepository(string filePath)
+    public MaterialRepository(string fileName)
     {
-        _filePath = filePath;
+        string dataFolder = Path.Combine(AppContext.BaseDirectory, "Data");
+
+        if (!Directory.Exists(dataFolder))
+            Directory.CreateDirectory(dataFolder);
+
+        _filePath = Path.Combine(dataFolder, fileName);
+
+        if (!File.Exists(_filePath))
+        {
+            var defaultMaterials = CreateDefaultMaterials();
+
+            File.WriteAllText(
+                _filePath,
+                JsonSerializer.Serialize(
+                    defaultMaterials,
+                    new JsonSerializerOptions
+                    {
+                        WriteIndented = true
+                    }));
+        }
+
         LoadData();
+    }
+
+    private List<Material> CreateDefaultMaterials()
+    {
+        return new List<Material> {
+            new Material
+            {
+                Id = 1,
+                TypeId = 1,
+                AuthorId = 1,
+                CategoryIds = new List<int> { 1, 2 },
+                TypebodyId = 1,
+                TestId = 0,
+
+                Title = "Ford Mustang Fastback 1967",
+                Content = "Легендарный американский маслкар, ставший символом эпохи.",
+
+                ImageUrls = new List<string>
+                {
+                    "/images/mustang1967.jpg"
+                },
+
+                VideoUrls = new List<string>(),
+
+                Status = MaterialStatus.Verified,
+                Views = 1240,
+
+                LikesBy = new List<int>(),
+
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+
+                Manufacturer = "Ford",
+                Year = 1967,
+
+                TechnicalSpecs = new TechnicalSpecs
+                {
+                    Engine = "V8 4.7L",
+                    Power = "271 л.с.",
+                    TopSpeed = "195 км/ч",
+                    Weight = "1260 кг"
+                },
+
+                Movies = new List<string>
+                {
+                    "Gone in 60 Seconds"
+                }
+            },
+
+            new Material
+            {
+                Id = 2,
+                TypeId = 1,
+                AuthorId = 2,
+                CategoryIds = new List<int> { 4 },
+                TypebodyId = 1,
+                TestId = 0,
+
+                Title = "Toyota Supra MK4",
+                Content = "Автомобиль, ставший культовым благодаря серии фильмов Форсаж.",
+
+                ImageUrls = new List<string>
+                {
+                    "/images/supra-mk4.jpg"
+                },
+
+                VideoUrls = new List<string>(),
+
+                Status = MaterialStatus.Verified,
+                Views = 2870,
+
+                LikesBy = new List<int>(),
+
+                CreatedAt = DateTime.UtcNow,
+                UpdatedAt = DateTime.UtcNow,
+
+                Manufacturer = "Toyota",
+                Year = 1998,
+
+                TechnicalSpecs = new TechnicalSpecs
+                {
+                    Engine = "2JZ-GTE 3.0L Twin Turbo",
+                    Power = "330 л.с.",
+                    TopSpeed = "250 км/ч",
+                    Weight = "1560 кг"
+                },
+
+                Movies = new List<string>
+                {
+                    "The Fast and the Furious"
+                }
+            }
+        };
     }
 
     private void LoadData()
     {
+        if (!File.Exists(_filePath))
+        {
+            _materials = new();
+            return;
+        }
+
         var json = File.ReadAllText(_filePath);
-        _materials = JsonSerializer.Deserialize<List<Material>>(json) ?? new List<Material>();
+
+        _materials =
+            JsonSerializer.Deserialize<List<Material>>(json)
+            ?? new List<Material>();
     }
 
     private void SaveData()
     {
-        var json = JsonSerializer.Serialize(_materials, new JsonSerializerOptions { WriteIndented = true });
+        var json = JsonSerializer.Serialize(
+            _materials,
+            new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            });
+
         File.WriteAllText(_filePath, json);
     }
 
@@ -36,14 +165,14 @@ public class MaterialRepository
     public List<Material> GetByAuthorId(int authorId) =>
         _materials.Where(m => m.AuthorId == authorId).ToList();
 
-    public List<Material> GetByStatus(string status) =>
+    public List<Material> GetByStatus(MaterialStatus status) =>
         _materials.Where(m => m.Status == status).ToList();
 
     public List<Material> GetPending() =>
-        _materials.Where(m => m.Status == "pending").ToList();
+        _materials.Where(m => m.Status == MaterialStatus.Pending).ToList();
 
     public List<Material> GetVerified() =>
-        _materials.Where(m => m.Status == "verified").ToList();
+        _materials.Where(m => m.Status == MaterialStatus.Verified).ToList();
 
     public List<Material> GetMostViewed(int count = 10) =>
         _materials.OrderByDescending(m => m.Views).Take(count).ToList();
@@ -136,7 +265,7 @@ public class MaterialRepository
         var material = GetById(id);
         if (material != null)
         {
-            material.Status = "verified";
+            material.Status = MaterialStatus.Verified;
             SaveData();
         }
     }
@@ -146,7 +275,7 @@ public class MaterialRepository
         var material = GetById(id);
         if (material != null)
         {
-            material.Status = "rejected";
+            material.Status = MaterialStatus.Rejected;
             SaveData();
         }
     }

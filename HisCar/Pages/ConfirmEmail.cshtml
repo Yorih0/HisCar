@@ -12,12 +12,8 @@
 
             <p class="email-info">Код отправлен на почту</p>
             <p class="email-address" id="emailAddress">@Model.EmailAddress</p>
-
-            
             <form method="post" id="confirmForm">
-                <input type="text" id="codeInput" name="Code"
-                       placeholder="Введите код" maxlength="6"
-                       asp-for="Code" />
+                <input type="text" id="codeInput" name="Code" placeholder="Введите код" maxlength="6" asp-for="Code" />
 
                 <button type="submit" id="verifyBtn">Подтвердить</button>
             </form>
@@ -26,7 +22,7 @@
                 <p>
                     Не пришел код? 
                     <form method="post" asp-page-handler="Resend">
-                        <button type="submit" id="resendLink" class="link-button">Отправить снова</button>
+                        <p><a onclick="onsubmit" id="resendLink" style="text-decoration:none">Отправить снова</a><p />
                     </form>
                 </p>
                 <p class="timer-text" id="timerText" style="display: none;">Отправить повторно через <span id="timerCount">60</span> сек</p>

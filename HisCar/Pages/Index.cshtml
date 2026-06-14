@@ -1,11 +1,191 @@
 ﻿@page
-@model IndexModel
+@model HisCar.Pages.IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "HisCar";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    @* <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p> *@
+<link rel="stylesheet" href="~/css/index.css" asp-append-version="true" />
+<body>
+<div class="container">
+
+    <!-- Баннер -->
+    <section class="hero-banner">
+        <img class="hero-img"
+             src="https://c.animaapp.com/EBE1cRbq/img/foto.png"
+             alt="Автомобильный баннер">
+
+        <p class="hero-text">
+            Всё новое — это хорошо <br>
+            забытое старое
+        </p>
+
+        <a asp-page="/Catalog" class="hero-btn">
+            <span>Каталог</span>
+        </a>
+    </section>
+
+    <!-- Поиск -->
+    <section class="search-section">
+
+        <h2 class="search-title">Поиск</h2>
+
+        <form method="get">
+
+            <div class="search-box">
+                <input type="text"
+                       name="search"
+                       class="search-input"
+                       placeholder="Ford Mustang 2008"
+                       value="@Model.Search" />
+            </div>
+
+            <div class="search-actions">
+                <button type="submit" class="sort-btn">
+                    Сортировка
+                </button>
+
+                <button type="submit" class="filter-btn">
+                    Фильтрация
+                </button>
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Категории -->
+    <section class="categories-section">
+
+        <div class="categories-grid">
+
+            @foreach (var category in Model.Categories)
+            {
+                <div class="category-card">
+
+                    <div class="category-type">
+                        @category.Name
+                    </div>
+
+                    <div class="category-count">
+                        статей @category.Count
+                    </div>
+
+                    <img class="category-img"
+                         src="@category.Image"
+                         alt="@category.Name">
+                </div>
+            }
+
+        </div>
+
+    </section>
+
+    <!-- Карточки -->
+    <section class="cars-grid">
+
+        @foreach (var material in Model.Materials)
+        {
+            <material class="car-card">
+
+                <div class="car-card-inner">
+
+                    <img class="car-card-image"
+                         src="@material.Image"
+                         alt="@material.Title">
+
+                    <div class="car-card-content">
+
+                        <h3 class="car-card-title">
+                            @material.Title
+                        </h3>
+
+                        <div class="car-card-tags">
+                            @string.Join(" | ", material.Tags)
+                        </div>
+
+                        <p class="car-card-description">
+                            @material.Description
+                        </p>
+
+                        <div class="car-card-stats">
+
+                            <div class="car-card-stat">
+                                <img class="car-card-icon" src="https://c.animaapp.com/EBE1cRbq/img/----------8@2x.png" alt="views" />
+
+                                <span class="car-card-stat-value">
+                                    @material.Views
+                                </span>
+                            </div>
+
+                            <div class="car-card-stat">
+                                <img class="car-card-icon car-card-icon--small" src="https://c.animaapp.com/EBE1cRbq/img/-----8@2x.png" alt="comments" />
+
+                                <span class="car-card-stat-value">
+                                    @material.Comments
+                                </span>
+                            </div>
+
+                            <div class="car-card-stat">
+                                <img class="car-card-icon car-card-icon--small" src="https://c.animaapp.com/EBE1cRbq/img/--------8@2x.png" alt="likes" />
+
+                                <span class="car-card-stat-value">
+                                    @material.Likes
+                                </span>
+                            </div>
+
+                            <div class="car-card-category">
+                                @material.Type
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </material>
+        }
+
+    </section>
+
+    <!-- Пагинация -->
+    <div class="pagination">
+
+        <button class="pagination__arrow">
+            <svg width="33" height="33" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.91667 16.0417C2.91667 8.79293 8.79293 2.91667 16.0417 2.91667C23.2904 2.91667 29.1667 8.79293 29.1667 16.0417C29.1667 23.2904 23.2904 29.1667 16.0417 29.1667C8.79293 29.1667 2.91667 23.2904 2.91667 16.0417ZM16.0417 0C7.1821 0 0 7.1821 0 16.0417C0 24.9012 7.1821 32.0833 16.0417 32.0833C24.9012 32.0833 32.0833 24.9012 32.0833 16.0417C32.0833 7.1821 24.9012 0 16.0417 0ZM16.4688 10.6355L12.0938 15.0105C11.5243 15.58 11.5243 16.5033 12.0938 17.0729L16.4688 21.4479C17.0383 22.0174 17.9617 22.0174 18.5312 21.4479C19.1007 20.8783 19.1007 19.955 18.5312 19.3855L15.1874 16.0417L18.5312 12.6979C19.1007 12.1283 19.1007 11.205 18.5312 10.6355C17.9617 10.066 17.0383 10.066 16.4688 10.6355Z"/>
+            </svg>
+        </button>
+
+        <div class="pagination__numbers">
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <div class="pagination__item @(i == Model.CurrentPage ? "pagination__item--active" : "")">
+
+                    <span class="pagination__number @(i == Model.CurrentPage ? "pagination__number--active" : "")">
+                        @i
+                    </span>
+
+                    <div class="pagination__border @(i == Model.CurrentPage ? "pagination__border--active" : "")">
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        <button class="pagination__arrow">
+            <svg width="35" height="35" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M3.18182 17.5C3.18182 9.59229 9.59229 3.18182 17.5 3.18182C25.4077 3.18182 31.8182 9.59229 31.8182 17.5C31.8182 25.4077 25.4077 31.8182 17.5 31.8182C9.59229 31.8182 3.18182 25.4077 3.18182 17.5ZM17.5 0C7.83502 0 0 7.83502 0 17.5C0 27.165 7.83502 35 17.5 35C27.165 35 35 27.165 35 17.5C35 7.83502 27.165 0 17.5 0ZM17.034 11.6023L21.8068 16.3751C22.428 16.9963 22.4281 18.0037 21.8068 18.6249L17.034 23.3977C16.4127 24.019 15.4054 24.019 14.7841 23.3977C14.1629 22.7764 14.1629 21.7691 14.7841 21.1478L18.4319 17.5L14.7841 13.8522C14.1629 13.2309 14.1629 12.2236 14.7841 11.6023C15.4054 10.981 16.4127 10.981 17.034 11.6023Z"/>
+            </svg>
+        </button>
+
+    </div>
+
+    <footer class="copyright">
+        © 2026 HisCar
+    </footer>
+
 </div>
-<script> </script>
+</body>
