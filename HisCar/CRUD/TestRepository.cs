@@ -5,9 +5,21 @@ public class TestRepository
     private readonly string _filePath;
     private List<Test> _tests;
 
-    public TestRepository(string filePath)
+    public TestRepository(string fileName)
     {
-        _filePath = filePath;
+        string dataFolder = Path.Combine(AppContext.BaseDirectory, "Data");
+
+        if (!Directory.Exists(dataFolder))
+            Directory.CreateDirectory(dataFolder);
+
+        _filePath = Path.Combine(dataFolder, fileName);
+
+        if (!File.Exists(_filePath))
+        {
+            File.WriteAllText(_filePath, JsonSerializer.Serialize(new List<Test>(),
+                new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        }
+
         LoadData();
     }
 
@@ -19,7 +31,11 @@ public class TestRepository
 
     private void SaveData()
     {
-        var json = JsonSerializer.Serialize(_tests, new JsonSerializerOptions { WriteIndented = true });
+        var json = JsonSerializer.Serialize(_tests, new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        });
         File.WriteAllText(_filePath, json);
     }
 
@@ -48,13 +64,11 @@ public class TestRepository
         test.CreatedAt = DateTime.UtcNow;
         test.UpdatedAt = DateTime.UtcNow;
 
-        // Присваиваем ID вопросам
         int questionId = 1;
         foreach (var question in test.Questions)
         {
             question.Id = questionId++;
 
-            // Присваиваем ID опциям
             int optionId = 1;
             foreach (var option in question.Options)
             {

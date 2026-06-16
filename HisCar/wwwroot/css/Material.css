@@ -1,0 +1,594 @@
+﻿:root {
+    --bg: #f0f0f0;
+    --card-bg: #ffffff;
+    --card-shadow: rgba(0, 0, 0, 0.25);
+    --card-shadow-light: rgba(0, 0, 0, 0.15);
+    --text: #000000;
+    --text-dark: #000000;
+    --text-muted: #666666;
+    --text-category: #717171;
+    --category-count: rgba(37, 37, 37, 0.85);
+    --hero-text: #dce7ff;
+    --hero-btn-bg: rgba(1, 102, 129, 0.28);
+    --hero-btn-span: rgba(255, 255, 255, 0.9);
+    --gradient-start: rgba(255, 255, 255, 0.95);
+    --gradient-end: rgba(255, 255, 255, 0.7);
+    --copyright: #444444;
+    --pagination-border: #696969;
+    --pagination-border-active: black;
+    --like-color: rgba(0, 0, 0, 0.05);
+    --dislike-color: rgba(0, 0, 0, 0.05);
+    --category-bg: #e8e8e8;
+    --image-invert: 0;
+}
+
+/* Тёмная тема */
+html.dark-mode {
+    --bg: #1a1a1a;
+    --card-bg: #2c2c2c;
+    --card-shadow: rgba(0, 0, 0, 0.5);
+    --card-shadow-light: rgba(0, 0, 0, 0.5);
+    --text: #ffffff;
+    --text-dark: #ffffff;
+    --text-muted: #888888;
+    --text-category: #aaaaaa;
+    --category-count: rgba(255, 255, 255, 0.7);
+    --hero-text: #dce7ff;
+    --hero-btn-bg: rgba(74, 179, 189, 0.28);
+    --hero-btn-span: rgba(255, 255, 255, 0.7);
+    --gradient-start: rgba(44, 44, 44, 0.95);
+    --gradient-end: rgba(44, 44, 44, 0.7);
+    --copyright: #aaaaaa;
+    --pagination-border: #8a8a8a;
+    --pagination-border-active: #ffffff;
+    --like-color: rgba(0, 0, 0, 0.05);
+    --dislike-color: rgba(0, 0, 0, 0.05);
+    --category-bg: #3a3a3a;
+    --image-invert: 0.8;
+}
+
+/* ==========================
+   БАЗОВЫЕ СТИЛИ
+========================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Rubik", "Segoe UI", sans-serif;
+    background-color: var(--bg);
+    transition: background-color 0.3s ease;
+    color: var(--text);
+}
+
+img {
+    filter: invert(var(--image-invert));
+}
+
+/* Кнопка переключения темы */
+.theme-toggle {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--card-bg);
+    border: none;
+    border-radius: 3rem;
+    padding: 0.8rem 1.2rem;
+    cursor: pointer;
+    font-size: 1.98rem;
+    box-shadow: 0 0.2rem 0.8rem var(--card-shadow);
+    z-index: 100;
+    color: var(--text);
+    transition: all 0.2s ease;
+}
+
+    .theme-toggle:hover {
+        transform: scale(1.05);
+    }
+
+/* ==========================
+   КОНТЕЙНЕР И КАРТОЧКА МАТЕРИАЛА
+========================== */
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+    margin-top: 9rem;
+}
+
+.material-card {
+    background: var(--card-bg);
+    border-radius: 2rem;
+    padding: 2rem;
+    box-shadow: 0 0.3rem 1rem var(--card-shadow);
+}
+
+/* ==========================
+   ГАЛЕРЕЯ
+========================== */
+.gallery {
+    margin-bottom: 2rem;
+}
+
+.gallery-main {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    box-shadow: 0 0.25rem 0.5rem var(--card-shadow);
+}
+
+.gallery-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 0.3s ease;
+    filter: invert(0);
+}
+
+.gallery-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3rem;
+    height: 3rem;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: white;
+    cursor: pointer;
+    font-size: 2.31rem;
+    z-index: 10;
+    transition: background 0.2s;
+}
+
+    .gallery-btn:hover {
+        background: rgba(0, 0, 0, 0.8);
+    }
+
+    .gallery-btn.prev {
+        left: 1rem;
+    }
+
+    .gallery-btn.next {
+        right: 1rem;
+    }
+
+.gallery-thumbs {
+    display: flex;
+    gap: 1rem;
+    padding-top: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+    .gallery-thumbs::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .gallery-thumbs::-webkit-scrollbar-thumb {
+        background: var(--text-muted);
+        border-radius: 20px;
+    }
+    .gallery-thumbs img {
+        filter: none;
+    }
+
+.thumb {
+    width: 140px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 1rem;
+    cursor: pointer;
+    opacity: 0.6;
+    border: 3px solid transparent;
+    transition: 0.25s;
+    flex-shrink: 0;
+}
+
+    .thumb:hover {
+        opacity: 1;
+    }
+
+    .thumb.active {
+        opacity: 1;
+        border-color: var(--pagination-border-active);
+    }
+    .thumb img{
+        filter:none;
+    }
+
+/* ==========================
+   БЛОК РЕАКЦИЙ (ЛАЙКИ/ДИЗЛАЙКИ/ПРОСМОТРЫ)
+========================== */
+.reaction-stats {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+/* Просмотры */
+.reaction-item.views {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-muted);
+    font-size: 1.485rem;
+}
+
+    .reaction-item.views img {
+        width: 33px;
+        height: 33px;
+        opacity: 0.7;
+    }
+
+/* Обертка для лайка/дизлайка */
+.like-dislike-wrapper {
+    display: flex;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: 2rem;
+    box-shadow: 0 0.1rem 0.3rem var(--card-shadow-light);
+    overflow: hidden;
+}
+
+/* Кнопки реакций */
+.reaction-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1.485rem;
+    font-weight: 500;
+    color: var(--text);
+    transition: all 0.15s ease;
+}
+
+    .reaction-btn img {
+        width: 2.31rem;
+    }
+
+    .reaction-btn:hover {
+        background: rgba(0, 0, 0, 0.05);
+    }
+
+html.dark-mode .reaction-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.reaction-btn:active {
+    transform: scale(0.96);
+}
+
+/* Разделитель между кнопками */
+.separator-vertical {
+    width: 1px;
+    height: 39.6px;
+    background: var(--text-muted);
+    opacity: 0.3;
+}
+
+/* ===== ЯРКИЕ ЦВЕТА ДЛЯ ЛАЙКОВ ===== */
+.reaction-btn.like-btn.liked {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+/* ===== ЯРКИЕ ЦВЕТА ДЛЯ ДИЗЛАЙКОВ ===== */
+.reaction-btn.dislike-btn.disliked {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+/* ==========================
+   МЕТА-ИНФОРМАЦИЯ
+========================== */
+.material-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.meta-item {
+    background: var(--card-bg);
+    color: var(--text);
+    padding: 0.7rem 1.2rem;
+    border-radius: 1rem;
+    box-shadow: 0 0.2rem 0.5rem var(--card-shadow-light);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 1.65rem;
+}
+
+/* ==========================
+   ХАРАКТЕРИСТИКИ
+========================== */
+.specs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.spec-card {
+    background: var(--card-bg);
+    border-radius: 1rem;
+    padding: 1rem;
+    box-shadow: 0 0.2rem 0.5rem var(--card-shadow-light);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+    .spec-card span {
+        color: var(--text-muted);
+        font-size: 1.485rem;
+    }
+
+    .spec-card strong {
+        color: var(--text);
+        font-size: 1.815rem;
+    }
+
+/* ==========================
+   ОПИСАНИЕ
+========================== */
+.material-description h2 {
+    color: var(--text);
+    margin-bottom: 1rem;
+    font-size: 2.475rem;
+}
+
+.material-description p {
+    color: var(--text);
+    line-height: 1.5;
+    text-align: justify;
+    font-size: 1.65rem;
+}
+
+/* ==========================
+   КОММЕНТАРИИ
+========================== */
+.comments-section {
+    margin-top: 3rem;
+}
+
+.comments-title {
+    color: var(--text);
+    font-size: clamp(2.475rem, 3.3vw, 3.3rem);
+    margin-bottom: 1.5rem;
+}
+
+.comment-form {
+    background: var(--card-bg);
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+    box-shadow: 0 0.25rem 0.5rem var(--card-shadow-light);
+    margin-bottom: 2rem;
+}
+
+.comment-input {
+    width: 100%;
+    min-height: 120px;
+    resize: vertical;
+    border: none;
+    outline: none;
+    border-radius: 1rem;
+    padding: 1rem;
+    font-family: inherit;
+    font-size: 1.65rem;
+    background: var(--bg);
+    color: var(--text);
+}
+
+.comment-submit {
+    margin-top: 1rem;
+    border: none;
+    background: var(--bg);
+    color: var(--text);
+    padding: 0.8rem 1.5rem;
+    border-radius: 1rem;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    font-size: 1.65rem;
+}
+
+    .comment-submit:hover {
+        opacity: 0.9;
+    }
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.comment-card {
+    background: var(--card-bg);
+    border-radius: 1.5rem;
+    padding: 1.5rem;
+    box-shadow: 0 0.25rem 0.5rem var(--card-shadow-light);
+}
+
+.comment-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.comment-avatar {
+    width: 92.4px;
+    height: 92.4px;
+    border-radius: 50%;
+    object-fit: cover;
+    filter: invert(0);
+}
+
+.comment-author {
+    color: var(--text);
+    font-weight: 600;
+    font-size: 1.65rem;
+}
+
+.comment-date {
+    color: var(--text-muted);
+    font-size: 1.4025rem;
+}
+
+.comment-text {
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    font-size: 1.65rem;
+}
+
+.like-dislike-wrapper-comment {
+    display: flex;
+    align-items: center;
+    background: var(--card-bg);
+    border-radius: 2rem;
+    box-shadow: 0 0.1rem 0.3rem var(--card-shadow-light);
+    overflow: hidden;
+    width: auto;
+    display: inline-flex;
+}
+
+.comment-reply {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1.485rem;
+    transition: color 0.2s;
+    padding: 0.5rem 1rem;
+}
+
+    .comment-reply:hover {
+        color: var(--text);
+    }
+
+.replies-list {
+    padding-left: 5%;
+    padding-top: 2%;
+    display: flex;
+    flex-direction: column;
+}
+    .replies-list .like-dislike-wrapper-comment {
+        display: flex;
+        align-items: center;
+        background: var(--card-bg);
+        border-radius: 2rem;
+        box-shadow: 0 0.1rem 0.3rem var(--card-shadow-light);
+        overflow: hidden;
+        width: 12%;
+        display: inline-flex;
+    }
+    .replies-list .reply-card {
+        padding-top: 1%
+    }
+
+/* Попап */
+.popup-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.35);
+    z-index: 200;
+}
+
+.popup {
+    width: 360px;
+    background: var(--card-bg);
+    color: var(--text);
+    padding: 2rem;
+    border-radius: 1rem;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+    .popup h3 {
+        margin-bottom: 1rem;
+        font-size: 1.8rem;
+    }
+
+    .popup p {
+        font-size: 1.4rem;
+        color: var(--text-muted);
+        margin-bottom: 1.6rem;
+    }
+
+    .popup button {
+        background: #4caf50;
+        color: white;
+        border: none;
+        padding: 0.8rem 1.6rem;
+        border-radius: 0.8rem;
+        cursor: pointer;
+        font-size: 1.4rem;
+    }
+
+
+/* ==========================
+   ИЗБРАННОЕ
+========================== */
+.favorite-wrapper {
+    display: flex;
+    align-items: center;
+}
+
+.favorite-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--card-bg);
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 1.485rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.favorite-icon {
+    width: 2rem;
+    height: 2rem;
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 2;
+    transition: all 0.2s ease;
+}
+
+.favorite-btn.favorited {
+    color: var(--text);
+}
+
+    .favorite-btn.favorited .favorite-icon {
+        fill: var(--text);
+        stroke: var(--text);
+    }
+
+.favorite-btn:hover {
+    background: var(--hover-bg);
+}
+
+    .favorite-btn:hover .favorite-icon {
+        stroke: var(--text);
+    }

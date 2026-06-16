@@ -32,7 +32,8 @@ public class UserRepository
                     defaultUsers,
                     new JsonSerializerOptions
                     {
-                        WriteIndented = true
+                        WriteIndented = true,
+                        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
                     }));
         }
 
@@ -175,20 +176,13 @@ public class UserRepository
     }
 
     // Получение пользователя по ID
-    public Response GetById(int id)
+    public User GetById(int id)
     {
-        try
-        {
-            var user = _users.FirstOrDefault(u => u.Id == id);
-            if (user != null)
-                return new Response("Получение пользователя по ID: Успех", JsonSerializer.Serialize(user), true);
-            else
-                return new Response("Получение пользователя по ID: Ошибка", $"Пользователь с ID {id} не найден", false);
-        }
-        catch (Exception ex)
-        {
-            return new Response("Получение пользователя по ID: Ошибка", $"Ошибка при получении пользователя: {ex.Message}", false);
-        }
+        if (id <= 0)
+            throw new ArgumentException("Некорректный ID пользователя");
+
+        return _users.FirstOrDefault(u => u.Id == id)
+               ?? throw new Exception("Пользователь не найден");
     }
 
     // Получение пользователя по логину

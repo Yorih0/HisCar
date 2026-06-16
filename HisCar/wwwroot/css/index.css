@@ -23,6 +23,8 @@
     --pagination-hover-border: #000000;
     --pagination-border: #696969;
     --pagination-border-active: #000000;
+    --active-filter: rgba(0,0,0,.08);
+    --span: rgba(0, 0, 0, 0.9);
 }
 
 /* Тёмная тема переопределяет переменные */
@@ -50,6 +52,8 @@ html.dark-mode {
     --pagination-hover-border: #ffffff;
     --pagination-border: #8a8a8a;
     --pagination-border-active: #ffffff;
+    --active-filter: rgba(255,255,255,.08);
+    --span: rgba(255, 255, 255, 0.9);
 }
 
 /* Базовая типографика и лэйаут */
@@ -70,7 +74,9 @@ body {
     padding: 2rem;
 }
 
-
+span{
+    color:var(--span)
+}
 
 /* ========== БЛОК 1: БАННЕР ========== */
 .hero-banner {
@@ -93,8 +99,8 @@ body {
 
 .hero-text {
     position: absolute;
-    top: 32%;
-    left: 7%;
+    top: 25%;
+    left: 7.5%;
     margin: 0;
     font-size: clamp(2rem, 4vw, 5rem);
     font-weight: 600;
@@ -324,6 +330,7 @@ body {
     width: clamp(1.5rem, 3vw, 2rem);
     height: auto;
     object-fit: contain;
+    filter: invert(var(--category-image-invert));
 }
 
 .car-card-icon--small {
@@ -424,7 +431,7 @@ body {
     position: absolute;
     inset: 0;
     border-radius: 0.75rem;
-    border: 0.15rem solid var(--pagination-border);
+    border: 0.3rem solid var(--pagination-border);
     transition: all .2s ease;
 }
 
@@ -442,6 +449,15 @@ body {
     color: var(--pagination-text-active);
 }
 
+.pagination__arrow.disabled {
+    pointer-events: none;
+    opacity: .4;
+}
+
+.pagination__item {
+    text-decoration: none;
+}
+
 /* ========== COPYRIGHT ========== */
 
 .copyright {
@@ -452,4 +468,66 @@ body {
     font-size: clamp(0.75rem, 1vw, 1rem);
     font-weight: 400;
     color: var(--copyright);
+}
+
+/* ===== Выпадающие списки ===== */
+
+.dropdown {
+    position: relative;
+}
+
+    .dropdown summary {
+        list-style: none;
+    }
+
+        .dropdown summary::-webkit-details-marker {
+            display: none;
+        }
+
+.dropdown-menu {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    min-width: 180px;
+    background: var(--card-bg);
+    border-radius:0 0 1rem 1rem;
+    box-shadow: 0 0.25rem 0.5rem var(--card-shadow);
+    overflow: hidden;
+    z-index: 1000;
+}
+
+    .dropdown-menu div {
+        padding: 0.9rem 1rem;
+        color: var(--text);
+        transition: background .2s ease;
+        user-select: none;
+        display:flex;
+        justify-content:center;
+    }
+
+        .dropdown-menu div:hover {
+            background: var(--active-filter);
+        }
+
+/* чтобы details выглядел как кнопка */
+
+.dropdown .sort-btn,
+.dropdown .filter-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 180px;
+    height: 45px;
+}
+
+.dropdown[open] .sort-btn,
+.dropdown[open] .filter-btn {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.active-filter {
+    background: var(--active-filter);
+    color: var(--text);
+    font-weight: 600;
 }

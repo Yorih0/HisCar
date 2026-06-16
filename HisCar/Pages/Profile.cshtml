@@ -1,29 +1,452 @@
 @page
 @model HisCar.Pages.ProfileModel
 @{
-	ViewData["Title"] = "Профиль";
+    ViewData["Title"] = "Профиль";
 }
 
-<link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
-<body>
-	<div class="container">
-		<div class="card">
-			<h1>Профиль</h1>
+<div class="profile-container">
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar">
+                <span>@(Model.User?.Login?.FirstOrDefault().ToString()?.ToUpper() ?? "?")</span>
+            </div>
+            <h1>@(Model.User?.Login ?? "Пользователь")</h1>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">@(Model.User?.Role ?? "Пользователь")</p>
+        </div>
 
-			@if (Model.IsAuthenticated)
-			{
-				<p>Привет, @Model.Login</p>
-				<p>Роль: @Model.Role</p>
-			}
-			else
-			{
-				<p>Вы не аутентифицированы.</p>
-			}
+        @if (Model.User != null)
+        {
+            <div class="profile-info">
+                <div class="info-row">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">@Model.User.Email</div>
+                </div>
+                <div class="info-row">
+                    <div class="info-label">Зарегистрирован</div>
+                    <div class="info-value">@Model.User.CreatedAt.ToString("dd MMMM yyyy")</div>
+                </div>
+            </div>
 
-			<form method="post" asp-page-handler="Logout">
-				<button type="submit">Выйти</button>
-			</form>
-		</div>
-	</div>
-</body>
+            <div class="profile-tabs">
+                <button class="tab-button active" onclick="openTab(event, 'statistics')">Статистика</button>
+                <button class="tab-button" onclick="openTab(event, 'articles')">Мои статьи</button>
+                <button class="tab-button" onclick="openTab(event, 'favorites')">Избранное</button>
+                <button class="tab-button" onclick="openTab(event, 'reports')">Отчётность</button>
+                @if (Model.IsOwner)
+                {
+                    <button class="tab-button" onclick="openTab(event, 'tests')">Тесты</button>
+                }
+            </div>
+
+            <!-- СТАТИСТИКА (цифры) -->
+            <div id="statistics" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-value">@Model.Stats.TotalMaterials</div><div class="stat-label">Материалов</div></div>
+                    <div class="stat-card"><div class="stat-value">@Model.Stats.TotalViews</div><div class="stat-label">Просмотров</div></div>
+                    <div class="stat-card"><div class="stat-value">@Model.Stats.TotalLikes</div><div class="stat-label">Лайков</div></div>
+                    <div class="stat-card"><div class="stat-value">@Model.Stats.TotalComments</div><div class="stat-label">Комментариев</div></div>
+                    <div class="stat-card"><div class="stat-value">@Model.Stats.TotalTests</div><div class="stat-label">Тестов создано</div></div>
+                    <div class="stat-card"><div class="stat-value">@Model.Stats.TotalTestAttempts</div><div class="stat-label">Прохождений тестов</div></div>
+                </div>
+            </div>
+
+            <!-- МОИ СТАТЬИ -->
+            <div id="articles" class="tab-content">
+                @if (Model.IsOwner)
+                {
+                    <div class="create-form">
+                        <h3>Создать новую статью</h3>
+                        <form method="post" asp-page-handler="AddMaterial" enctype="multipart/form-data">
+                            <div class="form-group"><label>Название статьи *</label><input type="text" name="Title" required placeholder="Введите название" /></div>
+                            <div class="form-group"><label>Содержание *</label><textarea name="Content" rows="5" required placeholder="Введите текст статьи"></textarea></div>
+                            <div class="form-group"><label>Производитель</label><input type="text" name="Manufacturer" placeholder="Например: Toyota" /></div>
+                            <div class="form-group"><label>Год выпуска</label><input type="number" name="Year" placeholder="Год" /></div>
+                            <div class="form-group"><label>Тип кузова</label><select name="TypeBodyId">@foreach (var type in Manager.TypeBodyRepository.GetAll()) { <option value="@type.Id">@type.Name</option> }</select></div>
+                            <div class="form-group"><label>URL изображений (через запятую)</label><input type="text" name="ImageUrls" placeholder="https://example.com/1.jpg, https://example.com/2.jpg" /></div>
+                            <div class="form-group"><label>URL видео (через запятую)</label><input type="text" name="VideoUrls" placeholder="https://youtu.be/... , https://youtu.be/..." /></div>
+                            <div class="form-group"><label>Технические характеристики (двигатель)</label><input type="text" name="TechEngine" placeholder="2.0 л, бензин" /></div>
+                            <div class="form-group"><label>Мощность</label><input type="text" name="TechPower" placeholder="150 л.с." /></div>
+                            <div class="form-group"><label>Макс. скорость</label><input type="text" name="TechTopSpeed" placeholder="220 км/ч" /></div>
+                            <div class="form-group"><label>Масса</label><input type="text" name="TechWeight" placeholder="1400 кг" /></div>
+                            <button type="submit" class="btn btn-primary">Опубликовать статью</button>
+                        </form>
+                    </div>
+                }
+
+                <div class="articles-count">Всего статей: @(Model.Authored?.Count ?? 0)</div>
+
+                @if (Model.Authored != null && Model.Authored.Any())
+                {
+                    foreach (var m in Model.Authored)
+                    {
+                        <div class="material-item">
+                            <h4>@m.Title</h4>
+                            <p class="material-meta">
+                                Просмотров: @m.Views | Лайков: @(m.LikesBy?.Count ?? 0)
+                                @if (m.Status == MaterialStatus.Pending) { <span class="status-pending">| На модерации</span> }
+                                else if (m.Status == MaterialStatus.Rejected) { <span class="status-rejected">| Отклонено</span> }
+                                else { <span class="status-verified">| Опубликовано</span> }
+                            </p>
+                            <div class="material-actions">
+                                <a asp-page="/Material" asp-route-id="@m.Id" class="material-link">Просмотр</a>
+                                @if (Model.IsOwner)
+                                {
+                                    <button class="material-link" onclick="toggleEditForm(@m.Id)">Редактировать статью</button>
+                                    <a asp-page="/Tests" asp-route-materialId="@m.Id" class="material-link">Управление тестами</a>
+                                    <form method="post" asp-page-handler="DeleteMaterial" style="display: inline;" onsubmit="return confirm('Удалить статью навсегда?');">
+                                        <input type="hidden" name="materialId" value="@m.Id" />
+                                        <button type="submit" class="material-link delete-button">Удалить</button>
+                                    </form>
+                                }
+                            </div>
+
+                            <!-- ПОЛНАЯ ФОРМА РЕДАКТИРОВАНИЯ СТАТЬИ -->
+                            <div id="editForm-@m.Id" class="edit-form" style="display: none;">
+                                <form method="post" asp-page-handler="UpdateMaterialFull">
+                                    <input type="hidden" name="materialId" value="@m.Id" />
+                                    <div class="form-group"><label>Название</label><input type="text" name="Title" value="@m.Title" required /></div>
+                                    <div class="form-group"><label>Содержание</label><textarea name="Content" rows="3" required>@m.Content</textarea></div>
+                                    <div class="form-group"><label>Производитель</label><input type="text" name="Manufacturer" value="@m.Manufacturer" /></div>
+                                    <div class="form-group"><label>Год</label><input type="number" name="Year" value="@m.Year" /></div>
+                                    <div class="form-group"><label>Тип кузова</label><select name="TypeBodyId">@foreach (var type in Manager.TypeBodyRepository.GetAll()) { if (type.Id == m.TypebodyId) { <option value="@type.Id" selected>@type.Name</option> } else { <option value="@type.Id">@type.Name</option> } }</select></div>
+                                    <div class="form-group"><label>Изображения (URL через запятую)</label><input type="text" name="ImageUrls" value="@string.Join(", ", m.ImageUrls)" /></div>
+                                    <div class="form-group"><label>Видео (URL через запятую)</label><input type="text" name="VideoUrls" value="@string.Join(", ", m.VideoUrls)" /></div>
+                                    <div class="form-group"><label>Двигатель</label><input type="text" name="TechEngine" value="@(m.TechnicalSpecs?.Engine)" /></div>
+                                    <div class="form-group"><label>Мощность</label><input type="text" name="TechPower" value="@(m.TechnicalSpecs?.Power)" /></div>
+                                    <div class="form-group"><label>Макс. скорость</label><input type="text" name="TechTopSpeed" value="@(m.TechnicalSpecs?.TopSpeed)" /></div>
+                                    <div class="form-group"><label>Масса</label><input type="text" name="TechWeight" value="@(m.TechnicalSpecs?.Weight)" /></div>
+                                    <div class="form-group"><label>Категории (ID через запятую)</label><input type="text" name="CategoryIds" value="@string.Join(",", m.CategoryIds)" /></div>
+                                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                                    <button type="button" class="btn" onclick="toggleEditForm(@m.Id)">Отмена</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state"><p>У вас пока нет статей</p>@if (Model.IsOwner) { <p style="margin-top: 0.5rem;">Создайте свою первую статью с помощью формы выше!</p> }</div>
+                }
+            </div>
+
+            <!-- ИЗБРАННОЕ -->
+            <div id="favorites" class="tab-content">
+                <div class="favorites-count">Сохранено статей: @(Model.Favorites?.Count ?? 0)</div>
+                @if (Model.Favorites != null && Model.Favorites.Any())
+                {
+                    <div class="materials-grid">
+                        @foreach (var fav in Model.Favorites)
+                        {
+                            <div class="material-item">
+                                <h4>@fav.Title</h4>
+                                <p class="material-meta">Просмотров: @fav.Views | Лайков: @(fav.LikesBy?.Count ?? 0)</p>
+                                <p>Автор: @(Manager.UserRepository.GetById(fav.AuthorId)?.Login ?? "Неизвестен")</p>
+                                <div class="material-actions">
+                                    <a asp-page="/Material" asp-route-id="@fav.Id" class="material-link">Читать</a>
+                                    @if (Model.IsOwner)
+                                    {
+                                        <form method="post" asp-page-handler="RemoveFromFavorites" style="display: inline;">
+                                            <input type="hidden" name="materialId" value="@fav.Id" />
+                                            <button type="submit" class="material-link delete-button">Удалить</button>
+                                        </form>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state"><p>Избранное пусто</p><p style="margin-top: 0.5rem;">Добавляйте понравившиеся статьи в избранное, чтобы не потерять их!</p></div>
+                }
+            </div>
+
+            <!-- ТЕСТЫ (общий список) -->
+            @if (Model.IsOwner)
+            {
+                <div id="tests" class="tab-content">
+                    <div style="margin-bottom: 1rem;">
+                        <a asp-page="/Tests" class="material-link">Перейти к управлению всеми тестами</a>
+                    </div>
+                    <div class="tests-section">
+                        @if (Model.AllUserTests.Any())
+                        {
+                            <div class="tests-list">
+                                @foreach (var test in Model.AllUserTests)
+                                {
+                                    <div class="test-item">
+                                        <span>@test.Title</span>
+                                        <span class="test-status">@(test.Status == "verified" ? "Активен" : test.Status == "pending" ? "На модерации" : "Отклонён")</span>
+                                        <a asp-page="/TakeTest" asp-route-id="@test.Id" class="material-link">Пройти</a>
+                                        <a asp-page="/Tests" asp-route-materialId="@test.MaterialId" class="material-link">Управлять</a>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="empty-state"><p>У вас пока нет тестов.</p></div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <!-- ОТЧЁТНОСТЬ (НОВЫЙ ДАШБОРД) -->
+            <div id="reports" class="tab-content">
+                <form method="get" asp-page="/Profile" style="margin-bottom: 2rem; display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-end;">
+                    <input type="hidden" name="id" value="@Model.User?.Id" />
+                    <div class="form-group" style="flex: 1; min-width: 150px;">
+                        <label>Период</label>
+                        <select name="period" style="width: 100%;" onchange="toggleCustomDate()">
+                            <option value="week" selected="@(Model.ReportPeriod == "week")">Неделя</option>
+                            <option value="month" selected="@(Model.ReportPeriod == "month")">Месяц</option>
+                            <option value="year" selected="@(Model.ReportPeriod == "year")">Год</option>
+                            <option value="custom" selected="@(Model.ReportPeriod == "custom")">Произвольный</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1; min-width: 150px;">
+                        <label>Тип отчета</label>
+                        <select name="reportType" style="width: 100%;">
+                            <option value="categories" selected="@(Model.ReportType == "categories")">Материалы по категориям</option>
+                            <option value="sections" selected="@(Model.ReportType == "sections")">Публикации по разделам</option>
+                            <option value="timeline" selected="@(Model.ReportType == "timeline")">Динамика добавления</option>
+                            <option value="activity" selected="@(Model.ReportType == "activity")">Активность пользователей</option>
+                            <option value="publications" selected="@(Model.ReportType == "publications")">Типы публикаций</option>
+                            <option value="popularity" selected="@(Model.ReportType == "popularity")">Популярность материалов</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="flex: 1; min-width: 150px; display: @(Model.ReportPeriod == "custom" ? "block" : "none");" id="customDateRange">
+                        <label>С</label>
+                        <input type="date" name="dateFrom" value="@Model.ReportDateFrom?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="form-group" style="flex: 1; min-width: 150px; display: @(Model.ReportPeriod == "custom" ? "block" : "none");" id="customDateRangeTo">
+                        <label>По</label>
+                        <input type="date" name="dateTo" value="@Model.ReportDateTo?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="form-group" style="flex: 0 0 auto;">
+                        <button type="submit" class="btn btn-primary">Сгенерировать отчёт</button>
+                    </div>
+                </form>
+
+                <!-- Контейнеры для графиков -->
+                <div id="chartsContainer" style="display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center;">
+                    @if (Model.ReportType == "categories" || string.IsNullOrEmpty(Model.ReportType))
+                    {
+                        <div style="flex: 1; min-width: 300px; max-width: 500px;">
+                            <canvas id="categoriesChart" width="400" height="400"></canvas>
+                        </div>
+                    }
+                    @if (Model.ReportType == "sections" || string.IsNullOrEmpty(Model.ReportType))
+                    {
+                        <div style="flex: 1; min-width: 300px; max-width: 500px;">
+                            <canvas id="sectionsChart" width="400" height="300"></canvas>
+                        </div>
+                    }
+                    @if (Model.ReportType == "timeline" || string.IsNullOrEmpty(Model.ReportType))
+                    {
+                        <div style="flex: 1; min-width: 400px; max-width: 700px;">
+                            <canvas id="timelineChart" width="600" height="300"></canvas>
+                        </div>
+                    }
+                    @if (Model.ReportType == "activity" || string.IsNullOrEmpty(Model.ReportType))
+                    {
+                        <div style="flex: 1; min-width: 400px; max-width: 700px;">
+                            <canvas id="activityChartReport" width="600" height="300"></canvas>
+                        </div>
+                    }
+                    @if (Model.ReportType == "publications" || string.IsNullOrEmpty(Model.ReportType))
+                    {
+                        <div style="flex: 1; min-width: 300px; max-width: 500px;">
+                            <canvas id="publicationsChart" width="400" height="400"></canvas>
+                        </div>
+                    }
+                    @if (Model.ReportType == "popularity" || string.IsNullOrEmpty(Model.ReportType))
+                    {
+                        <div style="flex: 1; min-width: 400px; max-width: 700px;">
+                            <canvas id="popularityChart" width="600" height="300"></canvas>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @if (Model.IsOwner)
+            {
+                <form method="post" asp-page-handler="Logout">
+                    <button type="submit" class="btn btn-logout">Выйти из аккаунта</button>
+                </form>
+            }
+        }
+        else
+        {
+            <div class="empty-state"><p>Пользователь не найден</p><a asp-page="/Index" class="material-link" style="display: inline-block; margin-top: 1rem;">Вернуться на главную</a></div>
+        }
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.PopupMessage))
+{
+    <div class="popup-wrapper" id="popup">
+        <div class="popup">
+            <h3>Уведомление</h3>
+            <p>@Model.PopupMessage</p>
+            <button type="button" onclick="closePopup()">Закрыть</button>
+        </div>
+    </div>
+}
+
+<script>
+    // Вкладки
+    function openTab(evt, tabName) {
+        var i, tabContent, tabButtons;
+        tabContent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabContent.length; i++) tabContent[i].classList.remove("active");
+        tabButtons = document.getElementsByClassName("tab-button");
+        for (i = 0; i < tabButtons.length; i++) tabButtons[i].classList.remove("active");
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+        localStorage.setItem('activeTab', tabName);
+    }
+
+    const savedTab = localStorage.getItem('activeTab');
+    if (savedTab) {
+        const btn = document.querySelector(`.tab-button[onclick*="${savedTab}"]`);
+        if (btn) btn.click();
+    } else {
+        document.querySelector(".tab-button.active")?.click();
+    }
+
+    function toggleEditForm(id) {
+        const form = document.getElementById(`editForm-${id}`);
+        if (form) form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function closePopup() {
+        const pop = document.getElementById('popup');
+        if (pop) pop.remove();
+    }
+    setTimeout(closePopup, 5000);
+
+    // Показать/скрыть произвольный диапазон дат
+    function toggleCustomDate() {
+        const select = document.querySelector('select[name="period"]');
+        const custom = document.getElementById('customDateRange');
+        const customTo = document.getElementById('customDateRangeTo');
+        if (select.value === 'custom') {
+            custom.style.display = 'block';
+            customTo.style.display = 'block';
+        } else {
+            custom.style.display = 'none';
+            customTo.style.display = 'none';
+        }
+    }
+
+    // Отрисовка графиков для отчётности
+    document.addEventListener('DOMContentLoaded', function() {
+        const chartData = @Html.Raw(Json.Serialize(Model.ReportChartData));
+
+        function renderCharts() {
+            // 1. Категории (круговая)
+            const ctxCat = document.getElementById('categoriesChart')?.getContext('2d');
+            if (ctxCat && chartData.categories) {
+                new Chart(ctxCat, {
+                    type: 'pie',
+                    data: {
+                        labels: chartData.categories.labels,
+                        datasets: [{
+                            data: chartData.categories.values,
+                            backgroundColor: ['#007bff', '#28a745', '#ffc107', '#dc3545', '#6f42c1', '#fd7e14']
+                        }]
+                    },
+                    options: { plugins: { title: { display: true, text: 'Распределение материалов по категориям' } } }
+                });
+            }
+
+            // 2. Публикации по разделам (столбчатая)
+            const ctxSect = document.getElementById('sectionsChart')?.getContext('2d');
+            if (ctxSect && chartData.sections) {
+                new Chart(ctxSect, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.sections.labels,
+                        datasets: [{
+                            label: 'Количество публикаций',
+                            data: chartData.sections.values,
+                            backgroundColor: '#17a2b8'
+                        }]
+                    },
+                    options: { plugins: { title: { display: true, text: 'Публикации по разделам' } } }
+                });
+            }
+
+            // 3. Динамика добавления (линейный)
+            const ctxTime = document.getElementById('timelineChart')?.getContext('2d');
+            if (ctxTime && chartData.timeline) {
+                new Chart(ctxTime, {
+                    type: 'line',
+                    data: {
+                        labels: chartData.timeline.labels,
+                        datasets: [
+                            { label: 'Статьи', data: chartData.timeline.articles, borderColor: '#007bff', fill: false },
+                            { label: 'Тесты', data: chartData.timeline.news, borderColor: '#28a745', fill: false }
+                        ]
+                    },
+                    options: { plugins: { title: { display: true, text: 'Динамика добавления статей и тестов' } } }
+                });
+            }
+
+            // 4. Активность пользователей (столбчатая)
+            const ctxAct = document.getElementById('activityChartReport')?.getContext('2d');
+            if (ctxAct && chartData.activity) {
+                new Chart(ctxAct, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.activity.labels,
+                        datasets: [
+                            { label: 'Материалы', data: chartData.activity.materials, backgroundColor: '#007bff' },
+                            { label: 'Тесты', data: chartData.activity.tests, backgroundColor: '#ffc107' },
+                            { label: 'Комментарии', data: chartData.activity.comments, backgroundColor: '#28a745' }
+                        ]
+                    },
+                    options: { plugins: { title: { display: true, text: 'Активность пользователей' } } }
+                });
+            }
+
+            // 5. Типы публикаций (круговая)
+            const ctxPub = document.getElementById('publicationsChart')?.getContext('2d');
+            if (ctxPub && chartData.publications) {
+                new Chart(ctxPub, {
+                    type: 'pie',
+                    data: {
+                        labels: chartData.publications.labels,
+                        datasets: [{
+                            data: chartData.publications.values,
+                            backgroundColor: ['#fd7e14', '#20c997', '#6f42c1']
+                        }]
+                    },
+                    options: { plugins: { title: { display: true, text: 'Типы публикаций' } } }
+                });
+            }
+
+            // 6. Популярность материалов (столбчатая)
+            const ctxPop = document.getElementById('popularityChart')?.getContext('2d');
+            if (ctxPop && chartData.popularity) {
+                new Chart(ctxPop, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.popularity.labels,
+                        datasets: [
+                            { label: 'Просмотры', data: chartData.popularity.views, backgroundColor: '#dc3545' },
+                            { label: 'Избранное', data: chartData.popularity.favorites, backgroundColor: '#ffc107' }
+                        ]
+                    },
+                    options: { plugins: { title: { display: true, text: 'Популярность материалов' } } }
+                });
+            }
+        }
+
+        renderCharts();
+    });
+</script>

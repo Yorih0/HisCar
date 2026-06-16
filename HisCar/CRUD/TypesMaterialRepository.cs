@@ -24,7 +24,8 @@ public class TypesMaterialRepository
                     defaultTypes,
                     new JsonSerializerOptions
                     {
-                        WriteIndented = true
+                        WriteIndented = true,
+                        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
                     }));
         }
 

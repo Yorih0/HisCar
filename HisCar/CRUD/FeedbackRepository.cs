@@ -5,9 +5,21 @@ public class FeedbackRepository
     private readonly string _filePath;
     private List<Feedback> _feedbacks;
 
-    public FeedbackRepository(string filePath)
+    public FeedbackRepository(string fileName)
     {
-        _filePath = filePath;
+        string dataFolder = Path.Combine(AppContext.BaseDirectory, "Data");
+
+        if (!Directory.Exists(dataFolder))
+            Directory.CreateDirectory(dataFolder);
+
+        _filePath = Path.Combine(dataFolder, fileName);
+
+        if (!File.Exists(_filePath))
+        {
+            File.WriteAllText(_filePath, JsonSerializer.Serialize(new List<Feedback>(),
+                new JsonSerializerOptions { WriteIndented = true }));
+        }
+
         LoadData();
     }
 
@@ -19,7 +31,11 @@ public class FeedbackRepository
 
     private void SaveData()
     {
-        var json = JsonSerializer.Serialize(_feedbacks, new JsonSerializerOptions { WriteIndented = true });
+        var json = JsonSerializer.Serialize(_feedbacks, new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        });
         File.WriteAllText(_filePath, json);
     }
 

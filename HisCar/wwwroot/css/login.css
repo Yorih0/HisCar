@@ -57,12 +57,12 @@ html.dark-mode {
 
 /* Базовая типографика и лэйаут */
 *{box-sizing:border-box;margin:0;padding:0}
-html{font-size:62.5%}
+html{font-size:78%}
 body{font-family:"Rubik","Helvetica",sans-serif;background:var(--bg);min-height:100vh;display:flex;align-items:center;justify-content:center;transition:background-color .3s}
 .container{width:100%;min-height:100vh;display:flex;align-items:center;justify-content:center}
 
 /* Карточка формы */
-.card{width:424px;padding:6rem 3.2rem 4rem;background:var(--card-bg);border-radius:2.3rem;box-shadow:0 4px 4px var(--card-shadow);text-align:center;transition:background-color .3s,color .3s}
+.card{width:33rem;padding:6rem 3.2rem 4rem;background:var(--card-bg);border-radius:2.3rem;box-shadow:0 4px 4px var(--card-shadow);text-align:center;transition:background-color .3s,color .3s}
 .card h1{font-size:3.6rem;font-weight:600;color:var(--text);margin-bottom:4.8rem;text-shadow:0 4px 4px rgba(0,0,0,.08)}
 
 /* Инпуты */

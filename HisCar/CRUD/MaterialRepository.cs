@@ -24,7 +24,8 @@ public class MaterialRepository
                     defaultMaterials,
                     new JsonSerializerOptions
                     {
-                        WriteIndented = true
+                        WriteIndented = true,
+                        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
                     }));
         }
 
@@ -57,6 +58,7 @@ public class MaterialRepository
                 Views = 1240,
 
                 LikesBy = new List<int>(),
+                DisLikesBy = new List<int>(),
 
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow,
@@ -101,6 +103,8 @@ public class MaterialRepository
                 Views = 2870,
 
                 LikesBy = new List<int>(),
+                DisLikesBy = new List<int>(),
+
 
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow,
@@ -256,6 +260,26 @@ public class MaterialRepository
         if (material != null && material.LikesBy.Contains(userId))
         {
             material.LikesBy.Remove(userId);
+            SaveData();
+        }
+    }
+
+    public void AddDislike(int materialId, int userId)
+    {
+        var material = GetById(materialId);
+        if (material != null && !material.DisLikesBy.Contains(userId))
+        {
+            material.DisLikesBy.Add(userId);
+            SaveData();
+        }
+    }
+
+    public void RemoveDislike(int materialId, int userId)
+    {
+        var material = GetById(materialId);
+        if (material != null && material.DisLikesBy.Contains(userId))
+        {
+            material.DisLikesBy.Remove(userId);
             SaveData();
         }
     }

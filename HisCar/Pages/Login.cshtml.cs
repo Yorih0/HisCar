@@ -27,7 +27,7 @@ namespace HisCar.Pages
             var principal = Manager.JwtService.ValidateToken(token);
 
             if (principal != null)
-                return RedirectToPage("/Index");
+                return RedirectToPage("/Profile");
 
             Response.Cookies.Delete("jwt");
 

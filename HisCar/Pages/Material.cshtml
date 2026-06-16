@@ -1,0 +1,280 @@
+﻿@page
+@model HisCar.Pages.MaterialModel
+@{
+    ViewData["Title"] = "Material";
+}
+<link rel="stylesheet" href="~/css/Material.css" asp-append-version="true" />
+<body>
+    <div class="container">
+        <div class="material-card">
+            <!-- КАРУСЕЛЬ -->
+            <div class="gallery">
+                <div class="gallery-main">
+                    <button class="gallery-btn prev">&#10094;</button>
+                    <img id="mainImage" src="@((Model.ImageUrls != null && Model.ImageUrls.Any()) ? Model.ImageUrls.First() : "https://picsum.photos/1200/700?1")" class="gallery-image" alt="Main image">
+                    <button class="gallery-btn next">&#10095;</button>
+                </div>
+                <div class="gallery-thumbs" id="thumbContainer"></div>
+            </div>
+
+            <!-- Мета-информация -->
+            <div class="material-meta">
+                @foreach (var tag in Model.Tags)
+                {
+                    <div class="meta-item">@tag</div>
+                }
+            </div>
+
+            <!-- ХАРАКТЕРИСТИКИ -->
+            <div class="specs-grid">
+                @foreach (var spec in Model.Specifications)
+                {
+                    <div class="spec-card">
+                        <span>@spec.Key</span>
+                        <strong>@spec.Value</strong>
+                    </div>
+                }
+            </div>
+
+            <!-- БЛОК РЕАКЦИЙ -->
+            <div class="reaction-stats">
+                <div class="reaction-item views">
+                    <img class="car-card-icon" src="https://c.animaapp.com/EBE1cRbq/img/----------8@2x.png" alt="Просмотры">
+                    <span id="viewsCount">@Model.Views</span>
+                </div>
+
+                <div class="like-dislike-wrapper">
+                    <!-- Кнопка лайка как форма -->
+                    <form method="post" asp-page-handler="ToggleLike">
+                        <input type="hidden" name="materialId" value="@Model.Id" />
+                        <button type="submit" class="reaction-btn like-btn @(Model.UserLiked==1 ? "liked" : "")">
+                            <img src="https://c.animaapp.com/EBE1cRbq/img/-----8@2x.png" />
+                            <span id="likesCount">@Model.Likes</span>
+                        </button>
+                    </form>
+                    
+                    <div class="separator-vertical"></div>
+                    <form method="post" asp-page-handler="ToggleDislike">
+                        <input type="hidden" name="materialId" value="@Model.Id" />
+                        <button class="reaction-btn dislike-btn like-btn @(Model.UserLiked == -1 ? "disliked":"")" id="dislikeBtn">
+                            <img src="https://c.animaapp.com/EBE1cRbq/img/--------8@2x.png" />
+                            <span id="dislikesCount">@Model.Dislikes</span>
+                        </button>
+                    </form>
+                    <div class="separator-vertical"></div>
+                    <div class="favorite-wrapper">
+                        <form method="post" asp-page-handler="ToggleFavorite">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="materialId" value="@Model.Id" />
+                            <button type="submit" class="favorite-btn @(Model.IsFavorite ? "favorited" : "")">
+                                <svg class="favorite-icon" viewBox="0 0 24 24" width="24" height="24">
+                                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+                                </svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ОПИСАНИЕ -->
+            <div class="material-description">
+                <h2>Описание</h2>
+                <p>@Model.Description</p>
+            </div>
+        </div>
+
+        <!-- КОММЕНТАРИИ -->
+        <div class="comments-section">
+            <h2 class="comments-title">Комментарии <span id="commentsCount">@Model.CommentsCount</span></h2>
+
+            <div class="comment-form">
+                <form method="post" asp-page-handler="AddComment">
+                    <input type="hidden" name="MaterialId" value="@Model.Id" />
+                    <textarea class="comment-input" name="Text" id="newCommentText" placeholder="Написать комментарий..."></textarea>
+                    <button type="submit" class="comment-submit" id="submitComment">Отправить</button>
+                </form>
+            </div>
+
+            <div class="comments-list" id="commentsList">
+                @foreach (var comment in Model.Comments)
+                {
+                    <div class="comment-card" data-comment-id="@comment.Id">
+                        <div class="comment-header">
+                            <img src="https://i.pravatar.cc/150?img=@comment.AvatarId" class="comment-avatar" alt="avatar">
+                            <div>
+                                <div class="comment-author">@comment.Author</div>
+                                <div class="comment-date">@comment.Date.ToString("dd MMMM yyyy HH:mm")</div>
+                            </div>
+                        </div>
+                        <div class="comment-text">@comment.Text</div>
+
+                        <div class="like-dislike-wrapper-comment">
+                            <form method="post" asp-page-handler="ToggleLikeComment">
+                                <input type="hidden" name="commentId" value="@comment.Id" />
+                                <input type="hidden" name="materialId" value="@Model.Id" />
+                                <button class="reaction-btn like-btn @(Model.UserLikedComments.Contains(comment.Id) ? "liked" : "")" id="likeBtn">
+                                    <img src="https://c.animaapp.com/EBE1cRbq/img/-----8@2x.png" />
+                                    <span id="likesCount">@comment.Likes</span>
+                                </button>
+                            </form>
+                            <div class="separator-vertical"></div>
+                            <form method="post" asp-page-handler="ToggleDislikeComment">
+                                <input type="hidden" name="commentId" value="@comment.Id" />
+                                <input type="hidden" name="materialId" value="@Model.Id" />
+                                <button class="reaction-btn dislike-btn @(Model.UserDislikedComments.Contains(comment.Id) ? "disliked" : "")" id="dislikeBtn">
+                                    <img src="https://c.animaapp.com/EBE1cRbq/img/--------8@2x.png" />
+                                    <span id="dislikesCount">@comment.Dislikes</span>
+                                </button>
+                            </form>
+                            <div class="separator-vertical"></div>
+                            <button class="comment-reply" data-comment-id="@comment.Id">Ответить</button>
+                        </div>
+
+                        @* Replies *@
+                        @if (comment.Replies != null && comment.Replies.Any())
+                        {
+                            <div class="replies-list">
+                                @foreach (var reply in comment.Replies)
+                                {
+                                    <div class="reply-card" data-comment-id="@reply.Id">
+                                        <div class="comment-header">
+                                            <img src="https://i.pravatar.cc/150?img=@reply.AvatarId" class="comment-avatar" alt="avatar">
+                                            <div>
+                                                <div class="comment-author">@reply.Author</div>
+                                                <div class="comment-date">@reply.Date.ToString("dd MMMM yyyy HH:mm")</div>
+                                            </div>
+                                        </div>
+                                        <div class="comment-text">@reply.Text</div>
+                                        <div class="like-dislike-wrapper-comment">
+                                            <form method="post" asp-page-handler="ToggleLikeComment">
+                                                <input type="hidden" name="commentId" value="@reply.Id" />
+                                                <input type="hidden" name="materialId" value="@Model.Id" />
+
+                                                <button class="reaction-btn like-btn @(Model.UserLikedComments.Contains(reply.Id) ? "liked" : "")">
+                                                    <img src="https://c.animaapp.com/EBE1cRbq/img/-----8@2x.png" />
+                                                    <span>@reply.Likes</span>
+                                                </button>
+                                            </form>
+
+                                            <div class="separator-vertical"></div>
+
+                                            <form method="post" asp-page-handler="ToggleDislikeComment">
+                                                <input type="hidden" name="commentId" value="@reply.Id" />
+                                                <input type="hidden" name="materialId" value="@Model.Id" />
+
+                                                <button class="reaction-btn dislike-btn @(Model.UserDislikedComments.Contains(reply.Id) ? "disliked" : "")">
+                                                    <img src="https://c.animaapp.com/EBE1cRbq/img/--------8@2x.png" />
+                                                    <span>@reply.Dislikes</span>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        @* Reply form placeholder (показывается через JS при клике) *@
+                        <div class="reply-form" id="reply-form-@comment.Id" style="display:none; margin-top:8px;">
+                            <form method="post" asp-page-handler="AddReply">
+                                <input type="hidden" name="MaterialId" value="@Model.Id" />
+                                <input type="hidden" name="ParentId" value="@comment.Id" />
+                                <textarea name="Text" class="comment-input" placeholder="Написать ответ..."></textarea>
+                                <button type="submit" class="comment-submit">Отправить ответ</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.PopupMessage))
+    {
+        <div class="popup-wrapper">
+            <div class="popup">
+                <h3>Уведомление</h3>
+                <p>@Model.PopupMessage</p>
+
+                <button type="button"
+                        onclick="this.closest('.popup-wrapper').remove()">
+                    Закрыть
+                </button>
+            </div>
+        </div>
+    }
+</body>
+
+<script>
+    // Показать/скрыть форму ответа при клике на кнопку "Ответить"
+    document.addEventListener('click', function (e) {
+        var target = e.target;
+        if (!target) return;
+
+        // Кнопка может быть вложена; ищем ближайшую с классом comment-reply
+        var replyBtn = target.closest && target.closest('.comment-reply');
+        if (!replyBtn) return;
+
+        var commentId = replyBtn.getAttribute('data-comment-id');
+        if (!commentId) return;
+
+        var form = document.getElementById('reply-form-' + commentId);
+        if (!form) return;
+
+        if (form.style.display === 'none' || form.style.display === '') {
+            form.style.display = 'block';
+        } else {
+            form.style.display = 'none';
+        }
+    });
+</script>
+
+
+@section Scripts {
+    <script>
+        // Gallery
+        (function(){
+            var images = [];
+            try {
+                images = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ImageUrls ?? new System.Collections.Generic.List<string>()));
+            } catch(e) {
+                images = [];
+            }
+
+            var main = document.getElementById('mainImage');
+            var thumbs = document.getElementById('thumbContainer');
+            var prev = document.querySelector('.gallery-btn.prev');
+            var next = document.querySelector('.gallery-btn.next');
+            var index = 0;
+
+            function renderThumbs(){
+                thumbs.innerHTML = '';
+                images.forEach(function(src, i){
+                    var img = document.createElement('img');
+                    img.src = src;
+                    img.className = 'thumb' + (i===index ? ' active' : '');
+                    img.dataset.index = i;
+                    img.addEventListener('click', function(){ show(i); });
+                    thumbs.appendChild(img);
+                });
+            }
+
+            function show(i){
+                if (!images || images.length === 0) return;
+                index = (i + images.length) % images.length;
+                main.src = images[index];
+                var t = thumbs.querySelectorAll('.thumb');
+                t.forEach(function(x){ x.classList.remove('active'); });
+                var cur = thumbs.querySelector('.thumb[data-index="'+index+'"]');
+                if (cur) cur.classList.add('active');
+            }
+
+            next && next.addEventListener('click', function(){ show(index+1); });
+            prev && prev.addEventListener('click', function(){ show(index-1); });
+
+            // Инициализация
+            if (images.length > 0){
+                main.src = images[0];
+                renderThumbs();
+            }
+        })();
+    </script>
+}

@@ -5,9 +5,21 @@ public class StatisticsRepository
     private readonly string _filePath;
     private List<Statistics> _statistics;
 
-    public StatisticsRepository(string filePath)
+    public StatisticsRepository(string fileName)
     {
-        _filePath = filePath;
+        string dataFolder = Path.Combine(AppContext.BaseDirectory, "Data");
+
+        if (!Directory.Exists(dataFolder))
+            Directory.CreateDirectory(dataFolder);
+
+        _filePath = Path.Combine(dataFolder, fileName);
+
+        if (!File.Exists(_filePath))
+        {
+            File.WriteAllText(_filePath, JsonSerializer.Serialize(new List<Statistics>(),
+                new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+        }
+
         LoadData();
     }
 
@@ -19,7 +31,11 @@ public class StatisticsRepository
 
     private void SaveData()
     {
-        var json = JsonSerializer.Serialize(_statistics, new JsonSerializerOptions { WriteIndented = true });
+        var json = JsonSerializer.Serialize(_statistics, new JsonSerializerOptions
+        {
+            WriteIndented = true,
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        });
         File.WriteAllText(_filePath, json);
     }
 

@@ -1,0 +1,257 @@
+﻿@page
+@model HisCar.Pages.TestsModel
+@{
+    ViewData["Title"] = "Управление тестами";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+
+<div class="profile-container" style="margin-top: 9rem;">
+    <div class="profile-card">
+        <div class="profile-header">
+            <h1>Управление тестами</h1>
+            @if (Model.Material != null)
+            {
+                <p style="color: var(--text-muted);">Для статьи: @Model.Material.Title</p>
+            }
+            <a asp-page="/Profile" class="material-link" style="display: inline-block; margin-top: 1rem;">← Назад в профиль</a>
+        </div>
+
+        @if (Model.IsOwner)
+        {
+            <!-- ФОРМА СОЗДАНИЯ ТЕСТА -->
+            <div class="create-form">
+                <h3>Создать новый тест</h3>
+                <div class="example-box">
+                    <strong>Пример создания теста</strong>
+                    <p>1. Придумайте название и описание.<br>2. Установите проходной балл (0-100).<br>3. После создания теста вы сможете добавить вопросы с вариантами ответов в режиме редактирования.<br>4. Каждый вопрос может иметь несколько вариантов, укажите правильные.</p>
+                </div>
+                <form method="post" asp-page-handler="Create">
+                    <input type="hidden" name="materialId" value="@Model.MaterialId" />
+                    <div class="form-group"><label>Название теста *</label><input type="text" name="Title" required placeholder="Например: Основы автомобилестроения" /></div>
+                    <div class="form-group"><label>Описание</label><textarea name="Description" rows="2" placeholder="Что проверяет тест?"></textarea></div>
+                    <div class="form-group"><label>Проходной балл (0-100)</label><input type="number" name="PassingScore" value="70" min="0" max="100" /></div>
+                    <button type="submit" class="btn btn-primary">Создать тест</button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state"><p>У вас нет прав на управление тестами.</p></div>
+        }
+
+        <!-- СПИСОК ТЕСТОВ -->
+        <div style="margin-top: 2rem;">
+            <h3>Ваши тесты</h3>
+            @if (Model.Tests.Any())
+            {
+                <div class="tests-list">
+                    @foreach (var test in Model.Tests)
+                    {
+                        <div class="material-item" style="margin-bottom: 1.5rem;">
+                            <h4>@test.Title</h4>
+                            <p class="material-meta">
+                                Статус: @(test.Status == "verified" ? "Активен" : test.Status == "pending" ? "На модерации" : "Отклонён")
+                                | Вопросов: @test.Questions.Count
+                                @{
+                                    var results = Model.TestResults.ContainsKey(test.Id) ? Model.TestResults[test.Id] : new ResultStats();
+                                }
+                                @if (results.TotalAttempts > 0)
+                                {
+                                    <span>| Попыток: @results.TotalAttempts | Прошли: @results.PassedCount | Средний балл: @results.AverageScore.ToString("F1")</span>
+                                }
+                            </p>
+                            <div class="material-actions">
+                                <a asp-page="/TakeTest" asp-route-id="@test.Id" class="material-link">Пройти</a>
+                                <button class="material-link" onclick="toggleEditForm(@test.Id)">Редактировать</button>
+                                <form method="post" asp-page-handler="Delete" style="display: inline;" onsubmit="return confirm('Удалить тест навсегда?');">
+                                    <input type="hidden" name="testId" value="@test.Id" />
+                                    <button type="submit" class="material-link delete-button">Удалить</button>
+                                </form>
+                            </div>
+
+                            <!-- ФОРМА РЕДАКТИРОВАНИЯ ТЕСТА -->
+                            <div id="editForm-@test.Id" class="edit-form" style="display: none; margin-top: 1rem;">
+                                <form method="post" asp-page-handler="Update" onsubmit="renumberIndexes(this)">
+                                    <input type="hidden" name="testId" value="@test.Id" />
+                                    <div class="form-group"><label>Название теста</label><input type="text" name="Title" value="@test.Title" required /></div>
+                                    <div class="form-group"><label>Описание</label><textarea name="Description" rows="2">@test.Description</textarea></div>
+                                    <div class="form-group"><label>Проходной балл</label><input type="number" name="PassingScore" value="@test.PassingScore" min="0" max="100" /></div>
+
+                                    <div id="questionsContainer-@test.Id">
+                                        <h4>Вопросы</h4>
+                                        @for (int qi = 0; qi < test.Questions.Count; qi++)
+                                        {
+                                            var q = test.Questions[qi];
+                                            <div class="question-block" data-qindex="@qi" data-testid="@test.Id">
+                                                <div class="form-group"><label>Текст вопроса</label><input type="text" name="Questions[@qi].Text" value="@q.Text" required /></div>
+                                                <div class="form-group">
+                                                    <label>Тип</label>
+                                                    <select name="Questions[@qi].Type">
+                                                        <option value="single_choice" selected="@(q.Type == "single_choice")">Одиночный выбор</option>
+                                                        <option value="multiple_choice" selected="@(q.Type == "multiple_choice")">Множественный выбор</option>
+                                                        <option value="open_answer" selected="@(q.Type == "open_answer")">Открытый ответ</option>
+                                                    </select>
+                                                </div>
+                                                <div class="form-group"><label>Баллы за вопрос</label><input type="number" name="Questions[@qi].Points" value="@q.Points" min="1" /></div>
+                                                <div class="form-group"><label>Пояснение (необязательно)</label><input type="text" name="Questions[@qi].Explanation" value="@q.Explanation" /></div>
+                                                <div class="options-group" data-qindex="@qi">
+                                                    <label>Варианты ответов</label>
+                                                    <div id="optionsContainer-@test.Id-@qi">
+                                                        @for (int oi = 0; oi < q.Options.Count; oi++)
+                                                        {
+                                                            var opt = q.Options[oi];
+                                                            <div class="option-row" data-optindex="@oi">
+                                                                <input type="text" name="Questions[@qi].Options[@oi].Text" value="@opt.Text" placeholder="Текст варианта" />
+                                                                <label style="display: inline; margin-left: 0.5rem;">
+                                                                    <input type="checkbox" name="Questions[@qi].Options[@oi].IsCorrect" value="true" @(opt.IsCorrect == true ? "checked" : "") />
+                                                                    Правильный
+                                                                </label>
+                                                                <button type="button" class="btn btn-sm" style="margin-left: 0.5rem; background: var(--danger); color: white;" onclick="this.parentElement.remove()">Удалить</button>
+                                                            </div>
+                                                        }
+                                                    </div>
+                                                    <button type="button" class="btn btn-sm" onclick="addOption(@test.Id, @qi)">Добавить вариант</button>
+                                                </div>
+                                                <hr />
+                                            </div>
+                                        }
+                                    </div>
+                                    <button type="button" class="btn" onclick="addQuestion(@test.Id)">Добавить вопрос</button>
+                                    <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                                    <button type="button" class="btn" onclick="toggleEditForm(@test.Id)">Отмена</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state"><p>Тестов пока нет. Создайте первый!</p></div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.PopupMessage))
+{
+    <div class="popup-wrapper" id="popup">
+        <div class="popup">
+            <h3>Уведомление</h3>
+            <p>@Model.PopupMessage</p>
+            <button type="button" onclick="closePopup()">Закрыть</button>
+        </div>
+    </div>
+}
+
+<script>
+    // Переключение видимости формы редактирования
+    function toggleEditForm(testId) {
+        const form = document.getElementById(`editForm-${testId}`);
+        if (form) form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Добавление нового вопроса (индексы будут временными, пересчитаются перед отправкой)
+    function addQuestion(testId) {
+        const container = document.getElementById(`questionsContainer-${testId}`);
+        const qIndex = container.children.length; // временный индекс
+        const div = document.createElement('div');
+        div.className = 'question-block';
+        div.dataset.qindex = qIndex;
+        div.dataset.testid = testId;
+        div.innerHTML = `
+            <div class="form-group"><label>Текст вопроса</label><input type="text" name="Questions[${qIndex}].Text" required /></div>
+            <div class="form-group"><label>Тип</label>
+                <select name="Questions[${qIndex}].Type">
+                    <option value="single_choice">Одиночный выбор</option>
+                    <option value="multiple_choice">Множественный выбор</option>
+                    <option value="open_answer">Открытый ответ</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Баллы</label><input type="number" name="Questions[${qIndex}].Points" value="1" min="1" /></div>
+            <div class="form-group"><label>Пояснение</label><input type="text" name="Questions[${qIndex}].Explanation" /></div>
+            <div class="options-group" data-qindex="${qIndex}">
+                <label>Варианты ответов</label>
+                <div id="optionsContainer-${testId}-${qIndex}">
+                    <div class="option-row">
+                        <input type="text" name="Questions[${qIndex}].Options[0].Text" placeholder="Вариант 1" />
+                        <label style="display:inline; margin-left: 0.5rem;"><input type="checkbox" name="Questions[${qIndex}].Options[0].IsCorrect" value="true" /> Правильный</label>
+                        <button type="button" class="btn btn-sm" style="margin-left: 0.5rem; background: var(--danger); color: white;" onclick="this.parentElement.remove()">Удалить</button>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm" onclick="addOption(${testId}, ${qIndex})">Добавить вариант</button>
+            </div>
+            <hr />
+        `;
+        container.appendChild(div);
+    }
+
+    // Добавление варианта к вопросу
+    function addOption(testId, qIndex) {
+        const container = document.getElementById(`optionsContainer-${testId}-${qIndex}`);
+        const optIndex = container.children.length; // временный индекс
+        const div = document.createElement('div');
+        div.className = 'option-row';
+        div.dataset.optindex = optIndex;
+        div.innerHTML = `
+            <input type="text" name="Questions[${qIndex}].Options[${optIndex}].Text" placeholder="Вариант ${optIndex + 1}" />
+            <label style="display:inline; margin-left: 0.5rem;">
+                <input type="checkbox" name="Questions[${qIndex}].Options[${optIndex}].IsCorrect" value="true" /> Правильный
+            </label>
+            <button type="button" class="btn btn-sm" style="margin-left: 0.5rem; background: var(--danger); color: white;" onclick="this.parentElement.remove()">Удалить</button>
+        `;
+        container.appendChild(div);
+    }
+
+    // Пересчёт индексов перед отправкой формы
+    function renumberIndexes(form) {
+        // Находим все блоки вопросов внутри этой формы
+        const questionBlocks = form.querySelectorAll('.question-block');
+        questionBlocks.forEach((block, qIndex) => {
+            // Переименовываем поля вопроса
+            const inputs = block.querySelectorAll('input, select, textarea');
+            inputs.forEach(el => {
+                if (el.name) {
+                    // Заменяем индекс в имени поля: Questions[старый] -> Questions[новый]
+                    el.name = el.name.replace(/Questions\[\d+\]/, `Questions[${qIndex}]`);
+                }
+            });
+            // Обновляем data-qindex
+            block.dataset.qindex = qIndex;
+
+            // Пересчитываем индексы опций внутри этого вопроса
+            const optionRows = block.querySelectorAll('.option-row');
+            optionRows.forEach((row, optIndex) => {
+                const inputsRow = row.querySelectorAll('input');
+                inputsRow.forEach(el => {
+                    if (el.name) {
+                        // Заменяем индекс опции: Options[старый] -> Options[новый]
+                        el.name = el.name.replace(/Options\[\d+\]/, `Options[${optIndex}]`);
+                    }
+                });
+                row.dataset.optindex = optIndex;
+            });
+
+            // Обновляем id контейнера опций и кнопок "Добавить вариант"
+            // Это не обязательно для отправки, но для корректной работы динамических кнопок
+            const optionsContainer = block.querySelector(`[id^="optionsContainer-"]`);
+            if (optionsContainer) {
+                const testId = block.dataset.testid;
+                optionsContainer.id = `optionsContainer-${testId}-${qIndex}`;
+                const addBtn = block.querySelector('.options-group button');
+                if (addBtn) {
+                    addBtn.setAttribute('onclick', `addOption(${testId}, ${qIndex})`);
+                }
+            }
+        });
+        // Возвращаем true, чтобы форма отправилась
+        return true;
+    }
+
+    function closePopup() {
+        const pop = document.getElementById('popup');
+        if (pop) pop.remove();
+    }
+    setTimeout(closePopup, 5000);
+</script>

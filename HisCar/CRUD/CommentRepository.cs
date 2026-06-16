@@ -24,7 +24,8 @@ public class CommentRepository
                     defaultComments,
                     new JsonSerializerOptions
                     {
-                        WriteIndented = true
+                        WriteIndented = true,
+                        Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
                     }));
         }
 
@@ -51,7 +52,8 @@ public class CommentRepository
             IsEdited = false,
             IsApproved = true,
 
-            LikesBy = new List<int> { 1 }
+            LikesBy = new List<int> { 1 },
+            DisLikesBy = new List<int>()
         },
 
         new Comment
@@ -70,7 +72,8 @@ public class CommentRepository
             IsEdited = false,
             IsApproved = true,
 
-            LikesBy = new List<int>()
+            LikesBy = new List<int>(),
+            DisLikesBy = new List<int>()
         },
 
         new Comment
@@ -89,7 +92,8 @@ public class CommentRepository
             IsEdited = false,
             IsApproved = true,
 
-            LikesBy = new List<int> { 1 }
+            LikesBy = new List<int> { 1 },
+            DisLikesBy = new List<int>()
         }
     };
     }
@@ -179,7 +183,6 @@ public class CommentRepository
         var comment = GetById(id);
         if (comment != null)
         {
-            // Удаляем все дочерние комментарии
             var replies = GetReplies(id);
             foreach (var reply in replies)
                 Delete(reply.Id);
@@ -209,10 +212,36 @@ public class CommentRepository
         }
     }
 
+    public void AddDisLike(int commentId, int userId)
+    {
+        var comment = GetById(commentId);
+        if (comment != null && !comment.DisLikesBy.Contains(userId))
+        {
+            comment.DisLikesBy.Add(userId);
+            SaveData();
+        }
+    }
+
+    public void RemoveDisLike(int commentId, int userId)
+    {
+        var comment = GetById(commentId);
+        if (comment != null && comment.DisLikesBy.Contains(userId))
+        {
+            comment.DisLikesBy.Remove(userId);
+            SaveData();
+        }
+    }
+
     public int GetLikeCount(int commentId)
     {
         var comment = GetById(commentId);
         return comment?.LikesBy.Count ?? 0;
+    }
+
+    public int GetDisLikeCount(int commentId)
+    {
+        var comment = GetById(commentId);
+        return comment?.DisLikesBy.Count ?? 0;
     }
 
     public void Approve(int commentId)

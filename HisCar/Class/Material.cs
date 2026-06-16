@@ -34,6 +34,8 @@ public class Material
 
     [JsonPropertyName("likes_by")]
     public List<int> LikesBy { get; set; } = new();
+    [JsonPropertyName("dislikes_by")]
+    public List<int> DisLikesBy { get; set; } = new();
 
     [JsonPropertyName("test_id")]
     public int TestId { get; set; }

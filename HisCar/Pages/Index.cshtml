@@ -29,28 +29,84 @@
 
         <h2 class="search-title">Поиск</h2>
 
-        <form method="get">
+            <form method="get">
 
-            <div class="search-box">
-                <input type="text"
-                       name="search"
-                       class="search-input"
-                       placeholder="Ford Mustang 2008"
-                       value="@Model.Search" />
-            </div>
+                <div class="search-box">
+                    <input type="text"
+                           name="search"
+                           class="search-input"
+                           placeholder="Ford Mustang 2008"
+                           value="@Model.Search" />
+                </div>
 
-            <div class="search-actions">
-                <button type="submit" class="sort-btn">
-                    Сортировка
-                </button>
+                <input type="hidden" id="sortBy" name="sortBy" value="@Model.SortBy">
+                <input type="hidden" id="categoryId" name="categoryId" value="@Model.CategoryId">
 
-                <button type="submit" class="filter-btn">
-                    Фильтрация
-                </button>
-            </div>
+                <div class="search-actions">
 
-        </form>
+                    <details class="dropdown">
+                        <summary id="sortText" class="sort-btn">
+                            @(Model.SortBy switch
+                            {
+                                "views" => "По просмотрам",
+                                "likes" => "По лайкам",
+                                "new" => "Сначала новые",
+                                _ => "Сортировка"
+                            })
+                        </summary>
 
+                        <div class="dropdown-menu">
+                            <div class="sort-option @(string.IsNullOrEmpty(Model.SortBy) ? "active-filter" : "")"
+                                 onclick="selectSort('')">- по умолчанию -
+                            </div>
+
+                            <div class="sort-option @(Model.SortBy == "views" ? "active-filter" : "")"
+                                 onclick="selectSort('views')">
+                                По просмотрам
+                            </div>
+
+                            <div class="sort-option @(Model.SortBy == "likes" ? "active-filter" : "")"
+                                 onclick="selectSort('likes')">
+                                По лайкам
+                            </div>
+
+                            <div class="sort-option @(Model.SortBy == "new" ? "active-filter" : "")"
+                                 onclick="selectSort('new')">
+                                Сначала новые
+                            </div>
+                        </div>
+                    </details>
+
+                    <details class="dropdown">
+                        <summary id="categoryText" class="filter-btn">
+                            @{
+                                var selectedCategory = Model.Categories
+                                    .FirstOrDefault(x => x.Id == Model.CategoryId);
+                            }
+
+                            @(selectedCategory?.Name ?? "Фильтрация")
+                        </summary>
+
+                        <div class="dropdown-menu">
+                            <div class="@(!Model.CategoryId.HasValue ? "active-filter" : "")"
+                                 onclick="selectCategory('','Фильтрация')">
+                                - по умолчанию -
+                            </div>
+
+                            @foreach (var category in Model.Categories)
+                            {
+                                <div class="@(Model.CategoryId == category.Id ? "active-filter" : "")"
+                                     onclick="selectCategory('@category.Id', '@category.Name')">
+                                    @category.Name
+                                </div>
+                            }
+                        </div>
+                    </details>
+
+                    <button type="submit" class="filter-btn">Применить</button>
+                </div>
+
+            </form>
     </section>
 
     <!-- Категории -->
@@ -60,7 +116,13 @@
 
             @foreach (var category in Model.Categories)
             {
-                <div class="category-card">
+                    <div class="category-card" onclick="window.location.href='@Url.Page("/Index", new
+                         {
+                             currentPage = 1,
+                             categoryId = category.Id,
+                             search = Model.Search,
+                             sortBy = Model.SortBy
+                         })'">
 
                     <div class="category-type">
                         @category.Name
@@ -85,65 +147,61 @@
 
         @foreach (var material in Model.Materials)
         {
-            <material class="car-card">
+            <form method="post" asp-page-handler="OpenMaterial" class="card-form" id="form-@material.Id">
+                <input type="hidden" name="materialId" value="@material.Id" />
 
-                <div class="car-card-inner">
+                <article class="car-card"
+                            onclick="document.getElementById('form-@material.Id').submit()">
 
-                    <img class="car-card-image"
-                         src="@material.Image"
-                         alt="@material.Title">
+                    <div class="car-card-inner">
 
-                    <div class="car-card-content">
+                        <img class="car-card-image"
+                                src="@material.Image"
+                                alt="@material.Title">
 
-                        <h3 class="car-card-title">
-                            @material.Title
-                        </h3>
+                        <div class="car-card-content">
 
-                        <div class="car-card-tags">
-                            @string.Join(" | ", material.Tags)
-                        </div>
+                            <h3 class="car-card-title">
+                                @material.Title
+                            </h3>
 
-                        <p class="car-card-description">
-                            @material.Description
-                        </p>
-
-                        <div class="car-card-stats">
-
-                            <div class="car-card-stat">
-                                <img class="car-card-icon" src="https://c.animaapp.com/EBE1cRbq/img/----------8@2x.png" alt="views" />
-
-                                <span class="car-card-stat-value">
-                                    @material.Views
-                                </span>
+                            <div class="car-card-tags">
+                                @string.Join(" | ", material.Tags)
                             </div>
 
-                            <div class="car-card-stat">
-                                <img class="car-card-icon car-card-icon--small" src="https://c.animaapp.com/EBE1cRbq/img/-----8@2x.png" alt="comments" />
+                            <p class="car-card-description">
+                                @material.Description
+                            </p>
 
-                                <span class="car-card-stat-value">
-                                    @material.Comments
-                                </span>
-                            </div>
+                            <div class="car-card-stats">
 
-                            <div class="car-card-stat">
-                                <img class="car-card-icon car-card-icon--small" src="https://c.animaapp.com/EBE1cRbq/img/--------8@2x.png" alt="likes" />
+                                <div class="car-card-stat">
+                                    <img class="car-card-icon" src="https://c.animaapp.com/EBE1cRbq/img/----------8@2x.png" />
+                                    <span>@material.Views</span>
+                                </div>
 
-                                <span class="car-card-stat-value">
-                                    @material.Likes
-                                </span>
-                            </div>
+                                <div class="car-card-stat">
+                                    <img class="car-card-icon car-card-icon--small" src="https://c.animaapp.com/EBE1cRbq/img/-----8@2x.png" />
+                                    <span>@material.Likes</span>
+                                </div>
 
-                            <div class="car-card-category">
-                                @material.Type
+                                <div class="car-card-stat">
+                                    <img class="car-card-icon car-card-icon--small" src="https://c.animaapp.com/EBE1cRbq/img/--------8@2x.png" />
+                                    <span>@material.DisLikes</span>
+                                </div>
+
+                                <div class="car-card-category">
+                                    @material.Type
+                                </div>
+
                             </div>
 
                         </div>
 
                     </div>
 
-                </div>
-
-            </material>
+                </article>
+            </form>
         }
 
     </section>
@@ -151,7 +209,7 @@
     <!-- Пагинация -->
     <div class="pagination">
 
-        <button class="pagination__arrow">
+            <button class="pagination__arrow" onclick="location.href='/Index?currentPage=@(Model.CurrentPage - 1)&search=@Model.Search&sortBy=@Model.SortBy&categoryId=@Model.CategoryId'" @(Model.CurrentPage == 1 ? "disabled" : "")>
             <svg width="33" height="33" viewBox="0 0 33 33" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M2.91667 16.0417C2.91667 8.79293 8.79293 2.91667 16.0417 2.91667C23.2904 2.91667 29.1667 8.79293 29.1667 16.0417C29.1667 23.2904 23.2904 29.1667 16.0417 29.1667C8.79293 29.1667 2.91667 23.2904 2.91667 16.0417ZM16.0417 0C7.1821 0 0 7.1821 0 16.0417C0 24.9012 7.1821 32.0833 16.0417 32.0833C24.9012 32.0833 32.0833 24.9012 32.0833 16.0417C32.0833 7.1821 24.9012 0 16.0417 0ZM16.4688 10.6355L12.0938 15.0105C11.5243 15.58 11.5243 16.5033 12.0938 17.0729L16.4688 21.4479C17.0383 22.0174 17.9617 22.0174 18.5312 21.4479C19.1007 20.8783 19.1007 19.955 18.5312 19.3855L15.1874 16.0417L18.5312 12.6979C19.1007 12.1283 19.1007 11.205 18.5312 10.6355C17.9617 10.066 17.0383 10.066 16.4688 10.6355Z"/>
             </svg>
@@ -159,25 +217,29 @@
 
         <div class="pagination__numbers">
 
-            @for (int i = 1; i <= Model.TotalPages; i++)
-            {
-                <div class="pagination__item @(i == Model.CurrentPage ? "pagination__item--active" : "")">
+                @for (int i = 1; i <= Model.TotalPages; i++)
+                {
+                    <a asp-page="/Index"
+                       asp-route-currentPage="@i"
+                       asp-route-search="@Model.Search"
+                       asp-route-sortBy="@Model.SortBy"
+                       asp-route-categoryId="@Model.CategoryId"
+                       class="pagination__item @(i == Model.CurrentPage ? "pagination__item--active" : "")">
 
-                    <span class="pagination__number @(i == Model.CurrentPage ? "pagination__number--active" : "")">
-                        @i
-                    </span>
+                        <span class="pagination__number @(i == Model.CurrentPage ? "pagination__number--active" : "")">
+                            @i
+                        </span>
 
-                    <div class="pagination__border @(i == Model.CurrentPage ? "pagination__border--active" : "")">
-                    </div>
+                        <div class="pagination__border @(i == Model.CurrentPage ? "pagination__border--active" : "")"></div>
 
-                </div>
-            }
+                    </a>
+                }
 
         </div>
 
-        <button class="pagination__arrow">
+            <button class="pagination__arrow" onclick="location.href='/Index?currentPage=@(Model.CurrentPage + 1)&search=@Model.Search&sortBy=@Model.SortBy&categoryId=@Model.CategoryId'" @(Model.CurrentPage == Model.TotalPages ? "disabled" : "")>
             <svg width="35" height="35" viewBox="0 0 35 35" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M3.18182 17.5C3.18182 9.59229 9.59229 3.18182 17.5 3.18182C25.4077 3.18182 31.8182 9.59229 31.8182 17.5C31.8182 25.4077 25.4077 31.8182 17.5 31.8182C9.59229 31.8182 3.18182 25.4077 3.18182 17.5ZM17.5 0C7.83502 0 0 7.83502 0 17.5C0 27.165 7.83502 35 17.5 35C27.165 35 35 27.165 35 17.5C35 7.83502 27.165 0 17.5 0ZM17.034 11.6023L21.8068 16.3751C22.428 16.9963 22.4281 18.0037 21.8068 18.6249L17.034 23.3977C16.4127 24.019 15.4054 24.019 14.7841 23.3977C14.1629 22.7764 14.1629 21.7691 14.7841 21.1478L18.4319 17.5L14.7841 13.8522C14.1629 13.2309 14.1629 12.2236 14.7841 11.6023C15.4054 10.981 16.4127 10.981 17.034 11.6023Z"/>
+                <path d="M3.18182 17.5C3.18182 9.59229 9.59229 3.18182 17.5 3.18182C25.4077 3.18182 31.8182 9.59229 31.8182 17.5C31.8182 25.4077 25.4077 31.8182 17.5 31.8182C9.59229 31.8182 3.18182 25.4077 3.18182 17.5ZM17.5 0C7.83502 0 0 7.83502 0 17.5C0 27.165 7.83502 35 17.5 35C27.165 35 35 27.165 35 17.5C35 7.83502 27.165 0 17.5 0ZM17.034 11.6023L21.8068 16.3751C22.428 16.9963 22.4281 18.0037 21.8068 18.6249L17.034 23.3977C16.4127 24.019 15.4054 24.019 14.7841 23.3977C14.1629 22.7764 14.1629 21.7691 14.7841 21.1478L18.4319 17.5L14.7841 13.8522C14.1629 13.2309 14.1629 12.2236 14.7841 11.6023C15.4054 10.981 16.4127 10.981 17.034 11.6023Z" />
             </svg>
         </button>
 
@@ -188,4 +250,36 @@
     </footer>
 
 </div>
+<script>
+        function selectSort(value) {
+
+            document.getElementById("sortBy").value = value;
+
+            const text =
+                value === "views" ? "По просмотрам" :
+                value === "likes" ? "По лайкам" :
+                value === "new" ? "Сначала новые" :
+                "Сортировка";
+
+            document.getElementById("sortText").textContent = text;
+
+            document.querySelectorAll(".sort-option")
+                .forEach(x => x.classList.remove("active-filter"));
+
+            event.target.classList.add("active-filter");
+        }
+
+        function selectCategory(id, name) {
+
+            document.getElementById("categoryId").value = id;
+
+            document.getElementById("categoryText").textContent =
+                id === "0" ? "Фильтрация" : name;
+
+            document.querySelectorAll(".category-option")
+                .forEach(x => x.classList.remove("active-filter"));
+
+            event.target.classList.add("active-filter");
+        }
+    </script>
 </body>

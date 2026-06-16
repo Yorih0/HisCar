@@ -31,4 +31,6 @@ public class Comment
 
     [JsonPropertyName("likes_by")]
     public List<int> LikesBy { get; set; } = new();
+    [JsonPropertyName("dislikes_by")]
+    public List<int> DisLikesBy { get; set; } = new();
 }
