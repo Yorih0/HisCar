@@ -539,3 +539,9 @@ body {
     .option-row input[type="text"] {
         flex: 1;
     }
+
+h3{
+    margin-top:2rem;
+    margin-bottom:1rem;
+    font-size:1.7rem
+}

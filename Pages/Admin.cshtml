@@ -1,0 +1,183 @@
+@page
+@model HisCar.Pages.AdminModel
+@{
+	ViewData["Title"] = "Администрирование";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/Pages/Admin.cshtml.css" asp-append-version="true" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<div class="profile-container" style="margin-top: 6rem;">
+	<div class="profile-card">
+		<div class="profile-header">
+			<h1>Администрирование</h1>
+			<a asp-page="/Index" class="material-link" style="display: inline-block; margin-top: 1rem;">← Назад</a>
+		</div>
+
+		<div class="admin-actions">
+		<div class="profile-tabs">
+			<button class="tab-button active" onclick="openTab(event, 'moderation')">Модерация</button>
+			<button class="tab-button" onclick="openTab(event, 'statistics')">Статистика</button>
+		</div>
+
+		<div id="moderation" class="tab-content active">
+			<h3>Управление материалами</h3>
+			@if (Model.Materials.Any())
+			{
+				@foreach (var m in Model.Materials)
+				{
+					<div class="material-item">
+						<h4>@m.Title</h4>
+						<p class="material-meta">Статус: @m.Status | Автор: @(Manager.UserRepository.GetById(m.AuthorId)?.Login ?? "Неизвестен")</p>
+						<div class="material-actions">
+							<a asp-page="/Material" asp-route-id="@m.Id" class="material-link">Просмотр</a>
+							<form method="post" asp-page-handler="VerifyMaterial" style="display:inline;">
+								<input type="hidden" name="materialId" value="@m.Id" />
+								<button type="submit" class="material-link">Подтвердить</button>
+							</form>
+							<form method="post" asp-page-handler="RejectMaterial" style="display:inline;">
+								<input type="hidden" name="materialId" value="@m.Id" />
+								<button type="submit" class="material-link">Отклонить</button>
+							</form>
+						</div>
+
+		<div id="statistics" class="tab-content">
+			<h3>Общая статистика</h3>
+			<div class="charts-grid">
+				<div class="chart-card">
+					<canvas id="adminCategoriesChart"></canvas>
+				</div>
+				<div class="chart-card">
+					<canvas id="adminSectionsChart"></canvas>
+				</div>
+				<div class="chart-card">
+					<canvas id="adminTimelineChart"></canvas>
+				</div>
+				<div class="chart-card">
+					<canvas id="adminActivityChart"></canvas>
+				</div>
+				<div class="chart-card">
+					<canvas id="adminPublicationsChart"></canvas>
+				</div>
+				<div class="chart-card">
+					<canvas id="adminPopularityChart"></canvas>
+				</div>
+			</div>
+		</div>
+
+<script>
+	document.addEventListener('DOMContentLoaded', function() {
+		const chartData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ReportChartData));
+
+		// categories
+		const ctxCat = document.getElementById('adminCategoriesChart')?.getContext('2d');
+		if (ctxCat && chartData.categories) {
+			new Chart(ctxCat, { type: 'pie', data: { labels: chartData.categories.labels, datasets: [{ data: chartData.categories.values, backgroundColor: ['#007bff','#28a745','#ffc107','#dc3545','#6f42c1'] }] } });
+		}
+
+		// sections
+		const ctxSec = document.getElementById('adminSectionsChart')?.getContext('2d');
+		if (ctxSec && chartData.sections) {
+			new Chart(ctxSec, { type: 'bar', data: { labels: chartData.sections.labels, datasets: [{ label: 'Публикации', data: chartData.sections.values, backgroundColor: '#17a2b8' }] } });
+		}
+
+		// timeline
+		const ctxTime = document.getElementById('adminTimelineChart')?.getContext('2d');
+		if (ctxTime && chartData.timeline) {
+			new Chart(ctxTime, { type: 'line', data: { labels: chartData.timeline.labels, datasets: [{ label: 'Статьи', data: chartData.timeline.articles, borderColor: '#007bff', fill:false }, { label:'Тесты', data: chartData.timeline.news, borderColor:'#28a745', fill:false }] } });
+		}
+
+		// activity
+		const ctxAct = document.getElementById('adminActivityChart')?.getContext('2d');
+		if (ctxAct && chartData.activity) {
+			new Chart(ctxAct, { type: 'bar', data: { labels: chartData.activity.labels, datasets:[{ label:'Материалы', data: chartData.activity.materials, backgroundColor:'#007bff' },{ label:'Тесты', data: chartData.activity.tests, backgroundColor:'#ffc107' },{ label:'Комментарии', data: chartData.activity.comments, backgroundColor:'#28a745' }] } });
+		}
+
+		// publications
+		const ctxPub = document.getElementById('adminPublicationsChart')?.getContext('2d');
+		if (ctxPub && chartData.publications) {
+			new Chart(ctxPub, { type: 'pie', data: { labels: chartData.publications.labels, datasets:[{ data: chartData.publications.values, backgroundColor:['#007bff','#28a745','#ffc107'] }] } });
+		}
+
+		// popularity
+		const ctxPop = document.getElementById('adminPopularityChart')?.getContext('2d');
+		if (ctxPop && chartData.popularity) {
+			new Chart(ctxPop, { type:'bar', data: { labels: chartData.popularity.labels, datasets:[{ label:'Просмотры', data: chartData.popularity.views, backgroundColor:'#6f42c1' },{ label:'Избранное', data: chartData.popularity.favorites, backgroundColor:'#fd7e14' }] } });
+		}
+	});
+
+	// Tabs reuse existing functions from profile page
+	function openTab(evt, tabName) {
+		var i, tabContent, tabButtons;
+		tabContent = document.getElementsByClassName("tab-content");
+		for (i = 0; i < tabContent.length; i++) tabContent[i].classList.remove("active");
+		tabButtons = document.getElementsByClassName("tab-button");
+		for (i = 0; i < tabButtons.length; i++) tabButtons[i].classList.remove("active");
+		document.getElementById(tabName).classList.add("active");
+		evt.currentTarget.classList.add("active");
+	}
+</script>
+					</div>
+				}
+			}
+			else
+			{
+				<div class="empty-state"><p>Материалов нет</p></div>
+			}
+
+			<h3 style="margin-top:2rem;">Управление тестами</h3>
+			@if (Model.Tests.Any())
+			{
+				@foreach (var t in Model.Tests)
+				{
+					<div class="material-item">
+						<h4>@t.Title</h4>
+						<p class="material-meta">Статус: @t.Status | Автор: @(Manager.UserRepository.GetById(t.AuthorId)?.Login ?? "Неизвестен")</p>
+						<div class="material-actions">
+							<a asp-page="/Test" asp-route-id="@t.Id" class="material-link">Просмотр</a>
+							<form method="post" asp-page-handler="VerifyTest" style="display:inline;">
+								<input type="hidden" name="testId" value="@t.Id" />
+								<button type="submit" class="material-link">Подтвердить</button>
+							</form>
+							<form method="post" asp-page-handler="RejectTest" style="display:inline;">
+								<input type="hidden" name="testId" value="@t.Id" />
+								<button type="submit" class="material-link">Отклонить</button>
+							</form>
+						</div>
+					</div>
+				}
+			}
+			else
+			{
+				<div class="empty-state"><p>Тестов нет</p></div>
+			}
+
+			<h3 style="margin-top:2rem;">Управление комментариями</h3>
+			@if (Model.Comments.Any())
+			{
+				@foreach (var c in Model.Comments)
+				{
+					<div class="material-item">
+						<p>@c.Content</p>
+						<p class="material-meta">Автор: @(Manager.UserRepository.GetById(c.AuthorId)?.Login ?? "Неизвестен") | Материал: @(Manager.MaterialRepository.GetById(c.MaterialId)?.Title ?? "Неизвестен")</p>
+						<div class="material-actions">
+							<form method="post" asp-page-handler="ApproveComment" style="display:inline;">
+								<input type="hidden" name="commentId" value="@c.Id" />
+								<button type="submit" class="material-link">Подтвердить</button>
+							</form>
+							<form method="post" asp-page-handler="RejectComment" style="display:inline;">
+								<input type="hidden" name="commentId" value="@c.Id" />
+								<button type="submit" class="material-link">Отклонить</button>
+							</form>
+						</div>
+					</div>
+				}
+			}
+			else
+			{
+				<div class="empty-state"><p>Комментариев на модерации нет</p></div>
+			}
+		</div>
+	</div>
+</div>

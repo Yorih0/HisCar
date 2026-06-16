@@ -64,7 +64,6 @@
                     <div class="separator-vertical"></div>
                     <div class="favorite-wrapper">
                         <form method="post" asp-page-handler="ToggleFavorite">
-                            @Html.AntiForgeryToken()
                             <input type="hidden" name="materialId" value="@Model.Id" />
                             <button type="submit" class="favorite-btn @(Model.IsFavorite ? "favorited" : "")">
                                 <svg class="favorite-icon" viewBox="0 0 24 24" width="24" height="24">
@@ -73,6 +72,16 @@
                             </button>
                         </form>
                     </div>
+                    @if(@Model.TestId != 0)
+                    {
+                        <div class="separator-vertical"></div>
+                        <form method="post" asp-page-handler="OpenTest">
+                            <input type="hidden" name="TestId" value="@Model.TestId" />
+                            <button class="reaction-btn dislike-btn like-btn" id="testBtn">
+                                <span>Тест</span>
+                            </button>
+                        </form>
+                    }
                 </div>
             </div>
 
@@ -100,7 +109,11 @@
                 {
                     <div class="comment-card" data-comment-id="@comment.Id">
                         <div class="comment-header">
-                            <img src="https://i.pravatar.cc/150?img=@comment.AvatarId" class="comment-avatar" alt="avatar">
+                            <div class="profile-avatar">
+                                <div class="profile-avatar">
+                                    <span>@(comment.Author?.FirstOrDefault().ToString()?.ToUpper() ?? "?")</span>
+                                </div>
+                            </div>
                             <div>
                                 <div class="comment-author">@comment.Author</div>
                                 <div class="comment-date">@comment.Date.ToString("dd MMMM yyyy HH:mm")</div>
@@ -138,7 +151,11 @@
                                 {
                                     <div class="reply-card" data-comment-id="@reply.Id">
                                         <div class="comment-header">
-                                            <img src="https://i.pravatar.cc/150?img=@reply.AvatarId" class="comment-avatar" alt="avatar">
+                                            <div class="profile-avatar">
+                                                <div class="profile-avatar">
+                                                    <span>@(reply.Author?.FirstOrDefault().ToString()?.ToUpper() ?? "?")</span>
+                                                </div>
+                                            </div>
                                             <div>
                                                 <div class="comment-author">@reply.Author</div>
                                                 <div class="comment-date">@reply.Date.ToString("dd MMMM yyyy HH:mm")</div>

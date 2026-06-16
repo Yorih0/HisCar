@@ -67,6 +67,11 @@ public class ProfileModel : PageModel
             PopupMessage = "Пользователь не найден";
             return RedirectToPage("/Index");
         }
+        
+        if(User.Role == "admin")
+        {
+            return RedirectToPage("/Admin");
+        }
 
         IsAuthenticated = currentId != 0;
         IsOwner = currentId != 0 && currentId == viewId;

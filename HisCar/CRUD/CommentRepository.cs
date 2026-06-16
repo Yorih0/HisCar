@@ -253,4 +253,14 @@ public class CommentRepository
             SaveData();
         }
     }
+
+    public void Reject(int commentId)
+    {
+        var comment = GetById(commentId);
+        if (comment != null)
+        {
+            comment.IsApproved = false;
+            SaveData();
+        }
+    }
 }

@@ -24,6 +24,8 @@ public class MaterialModel : PageModel
 
     public bool IsFavorite { get; set; }
 
+    public int TestId { get; set; }
+
     [TempData]
     public string? PopupMessage { get; set; }
 
@@ -118,7 +120,18 @@ public class MaterialModel : PageModel
             IsFavorite = user.Favorites.Contains(Id);
         }
 
+        TestId = Manager.TestRepository.GetByMaterialId(id)?.FirstOrDefault()?.Id ?? 0;
+
         return;
+    }
+
+    public IActionResult OnPostOpenTest(int TestId)
+    {
+        if(TestId == 0)
+        {
+            return NotFound();
+        }
+        return RedirectToPage("/TakeTest",new { id = TestId});
     }
 
     public IActionResult OnPostToggleFavorite(int materialId)

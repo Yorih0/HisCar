@@ -1,0 +1,473 @@
+@page
+@model HisCar.Pages.AdminModel
+@{
+    ViewData["Title"] = "Администрирование";
+}
+
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/Pages/Admin.cshtml.css" asp-append-version="true" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<style>
+    .charts-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+        justify-content: center;
+        margin-top: 1.5rem;
+    }
+    .chart-wrapper {
+        flex: 1;
+        min-width: 300px;
+        max-width: 500px;
+        background: #fff;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    .chart-wrapper.wide {
+        max-width: 700px;
+        min-width: 400px;
+    }
+    .chart-wrapper h4 {
+        font-size: 1rem;
+        margin-bottom: 0.5rem;
+        color: #333;
+    }
+    .chart-wrapper canvas {
+        width: 100% !important;
+        height: auto !important;
+        max-height: 300px;
+    }
+    .filter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        align-items: flex-end;
+        margin-bottom: 2rem;
+        background: #f8f9fa;
+        padding: 1.2rem 1.5rem;
+        border-radius: 8px;
+    }
+    .filter-group {
+        flex: 1;
+        min-width: 150px;
+    }
+    .filter-group label {
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 500;
+        margin-bottom: 0.3rem;
+        color: #555;
+    }
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+        padding: 0.4rem 0.6rem;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        background: #fff;
+    }
+    .btn-primary {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        padding: 0.5rem 1.5rem;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: background 0.15s;
+    }
+    .btn-primary:hover {
+        background: #0056b3;
+    }
+    .hidden {
+        display: none !important;
+    }
+</style>
+
+<div class="profile-container" style="margin-top: 6rem;">
+    <div class="profile-card">
+        <div class="profile-header">
+            <h1>Администрирование</h1>
+            <a asp-page="/Index" class="material-link" style="display: inline-block; margin-top: 1rem;">← Назад</a>
+        </div>
+
+        <div class="admin-actions">
+            <!-- Вкладки -->
+            <div class="profile-tabs">
+                <button class="tab-button active" onclick="openTab(event, 'moderation')">Модерация</button>
+                <button class="tab-button" onclick="openTab(event, 'statistics')">Статистика</button>
+            </div>
+
+            <!-- ========== Вкладка Модерация ========== -->
+            <div id="moderation" class="tab-content active">
+                <h3>Управление материалами</h3>
+                @if (Model.Materials.Any())
+                {
+                    @foreach (var m in Model.Materials)
+                    {
+                        <div class="material-item">
+                            <h4>@m.Title</h4>
+                            <p class="material-meta">Статус: @m.Status | Автор: @(Manager.UserRepository.GetById(m.AuthorId)?.Login ?? "Неизвестен")</p>
+                            <div class="material-actions">
+                                <a asp-page="/Material" asp-route-id="@m.Id" class="material-link">Просмотр</a>
+                                <form method="post" asp-page-handler="VerifyMaterial" style="display:inline;">
+                                    <input type="hidden" name="materialId" value="@m.Id" />
+                                    <button type="submit" class="material-link">Подтвердить</button>
+                                </form>
+                                <form method="post" asp-page-handler="RejectMaterial" style="display:inline;">
+                                    <input type="hidden" name="materialId" value="@m.Id" />
+                                    <button type="submit" class="material-link">Отклонить</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state"><p>Материалов нет</p></div>
+                }
+
+                <h3 style="margin-top:2rem;">Управление тестами</h3>
+                @if (Model.Tests.Any())
+                {
+                    @foreach (var t in Model.Tests)
+                    {
+                        <div class="material-item">
+                            <h4>@t.Title</h4>
+                            <p class="material-meta">Статус: @t.Status | Автор: @(Manager.UserRepository.GetById(t.AuthorId)?.Login ?? "Неизвестен")</p>
+                            <div class="material-actions">
+                                <a asp-page="/Test" asp-route-id="@t.Id" class="material-link">Просмотр</a>
+                                <form method="post" asp-page-handler="VerifyTest" style="display:inline;">
+                                    <input type="hidden" name="testId" value="@t.Id" />
+                                    <button type="submit" class="material-link">Подтвердить</button>
+                                </form>
+                                <form method="post" asp-page-handler="RejectTest" style="display:inline;">
+                                    <input type="hidden" name="testId" value="@t.Id" />
+                                    <button type="submit" class="material-link">Отклонить</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state"><p>Тестов нет</p></div>
+                }
+
+                <h3 style="margin-top:2rem;">Управление комментариями</h3>
+                @if (Model.Comments.Any())
+                {
+                    @foreach (var c in Model.Comments)
+                    {
+                        <div class="material-item">
+                            <p>@c.Content</p>
+                            <p class="material-meta">Автор: @(Manager.UserRepository.GetById(c.AuthorId)?.Login ?? "Неизвестен") | Материал: @(Manager.MaterialRepository.GetById(c.MaterialId)?.Title ?? "Неизвестен")</p>
+                            <div class="material-actions">
+                                <form method="post" asp-page-handler="ApproveComment" style="display:inline;">
+                                    <input type="hidden" name="commentId" value="@c.Id" />
+                                    <button type="submit" class="material-link">Подтвердить</button>
+                                </form>
+                                <form method="post" asp-page-handler="RejectComment" style="display:inline;">
+                                    <input type="hidden" name="commentId" value="@c.Id" />
+                                    <button type="submit" class="material-link">Отклонить</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state"><p>Комментариев на модерации нет</p></div>
+                }
+            </div>
+
+            <!-- ========== Вкладка Статистика ========== -->
+            <div id="statistics" class="tab-content">
+                <h3>Общая статистика</h3>
+
+                <!-- Панель фильтров -->
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label>Период</label>
+                        <select id="reportPeriod" onchange="toggleCustomDate()">
+                            <option value="week" selected="@(Model.ReportPeriod == "week")">Неделя</option>
+                            <option value="month" selected="@(Model.ReportPeriod == "month")">Месяц</option>
+                            <option value="year" selected="@(Model.ReportPeriod == "year")">Год</option>
+                            <option value="custom" selected="@(Model.ReportPeriod == "custom")">Произвольный</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Тип отчета</label>
+                        <select id="reportType">
+                            <option value="categories" selected="@(Model.ReportType == "categories")">Материалы по категориям</option>
+                            <option value="sections" selected="@(Model.ReportType == "sections")">Публикации по разделам</option>
+                            <option value="timeline" selected="@(Model.ReportType == "timeline")">Динамика добавления</option>
+                            <option value="activity" selected="@(Model.ReportType == "activity")">Активность пользователей</option>
+                            <option value="publications" selected="@(Model.ReportType == "publications")">Типы публикаций</option>
+                            <option value="popularity" selected="@(Model.ReportType == "popularity")">Популярность материалов</option>
+                        </select>
+                    </div>
+                    <div class="filter-group" id="customDateRange" style="display: @(Model.ReportPeriod == "custom" ? "block" : "none");">
+                        <label>С</label>
+                        <input type="date" id="dateFrom" value="@Model.ReportDateFrom?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="filter-group" id="customDateRangeTo" style="display: @(Model.ReportPeriod == "custom" ? "block" : "none");">
+                        <label>По</label>
+                        <input type="date" id="dateTo" value="@Model.ReportDateTo?.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="filter-group" style="flex: 0 0 auto;">
+                        <button class="btn-primary" onclick="generateReport()">Сгенерировать</button>
+                    </div>
+                </div>
+
+                <!-- Контейнеры графиков (показывается только один) -->
+                <div class="charts-container" id="chartsContainer">
+                    <div id="chart-categories" class="chart-wrapper" style="@(Model.ReportType == "categories" || string.IsNullOrEmpty(Model.ReportType) ? "" : "display:none;")">
+                        <h4>Распределение по категориям</h4>
+                        <canvas id="adminCategoriesChart" width="400" height="400"></canvas>
+                    </div>
+                    <div id="chart-sections" class="chart-wrapper" style="@(Model.ReportType == "sections" || string.IsNullOrEmpty(Model.ReportType) ? "" : "display:none;")">
+                        <h4>Публикации по разделам</h4>
+                        <canvas id="adminSectionsChart" width="400" height="300"></canvas>
+                    </div>
+                    <div id="chart-timeline" class="chart-wrapper wide" style="@(Model.ReportType == "timeline" || string.IsNullOrEmpty(Model.ReportType) ? "" : "display:none;")">
+                        <h4>Динамика статей и тестов за 6 месяцев</h4>
+                        <canvas id="adminTimelineChart" width="600" height="300"></canvas>
+                    </div>
+                    <div id="chart-activity" class="chart-wrapper wide" style="@(Model.ReportType == "activity" || string.IsNullOrEmpty(Model.ReportType) ? "" : "display:none;")">
+                        <h4>Активность пользователей</h4>
+                        <canvas id="adminActivityChart" width="600" height="300"></canvas>
+                    </div>
+                    <div id="chart-publications" class="chart-wrapper" style="@(Model.ReportType == "publications" || string.IsNullOrEmpty(Model.ReportType) ? "" : "display:none;")">
+                        <h4>Соотношение типов контента</h4>
+                        <canvas id="adminPublicationsChart" width="400" height="400"></canvas>
+                    </div>
+                    <div id="chart-popularity" class="chart-wrapper wide" style="@(Model.ReportType == "popularity" || string.IsNullOrEmpty(Model.ReportType) ? "" : "display:none;")">
+                        <h4>Популярность материалов</h4>
+                        <canvas id="adminPopularityChart" width="600" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===== Глобальные переменные =====
+    let chartInstances = {};
+
+    // ===== Переключение вкладок =====
+    function openTab(evt, tabName) {
+        var i, tabContent, tabButtons;
+        tabContent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabContent.length; i++) {
+            tabContent[i].classList.remove("active");
+        }
+        tabButtons = document.getElementsByClassName("tab-button");
+        for (i = 0; i < tabButtons.length; i++) {
+            tabButtons[i].classList.remove("active");
+        }
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+
+    // ===== Отображение/скрытие полей даты =====
+    function toggleCustomDate() {
+        const select = document.getElementById('reportPeriod');
+        const customFrom = document.getElementById('customDateRange');
+        const customTo = document.getElementById('customDateRangeTo');
+        if (select.value === 'custom') {
+            customFrom.style.display = 'block';
+            customTo.style.display = 'block';
+        } else {
+            customFrom.style.display = 'none';
+            customTo.style.display = 'none';
+        }
+    }
+
+    // ===== Уничтожить все графики =====
+    function destroyAllCharts() {
+        Object.keys(chartInstances).forEach(key => {
+            if (chartInstances[key]) {
+                chartInstances[key].destroy();
+                delete chartInstances[key];
+            }
+        });
+    }
+
+    // ===== Показать только нужный блок графика =====
+    function showOnlyChart(type) {
+        const container = document.getElementById('chartsContainer');
+        const children = container.children;
+        for (let i = 0; i < children.length; i++) {
+            const child = children[i];
+            if (child.id && child.id.startsWith('chart-')) {
+                child.style.display = (child.id === 'chart-' + type) ? 'revert' : 'none';
+            }
+        }
+        // Если тип не распознан – показываем все (на случай загрузки)
+        if (!type) {
+            for (let i = 0; i < children.length; i++) {
+                children[i].style.display = 'flex';
+            }
+        }
+    }
+
+    // ===== Отрисовка графиков по данным =====
+    function renderCharts(data, type) {
+        // categories
+        const ctxCat = document.getElementById('adminCategoriesChart')?.getContext('2d');
+        if (ctxCat && data.categories) {
+            chartInstances.categories = new Chart(ctxCat, {
+                type: 'pie',
+                data: {
+                    labels: data.categories.labels,
+                    datasets: [{
+                        data: data.categories.values,
+                        backgroundColor: ['#007bff','#28a745','#ffc107','#dc3545','#6f42c1']
+                    }]
+                },
+                options: { plugins: { title: { display: true, text: 'Распределение по категориям' } } }
+            });
+        }
+
+        // sections
+        const ctxSec = document.getElementById('adminSectionsChart')?.getContext('2d');
+        if (ctxSec && data.sections) {
+            chartInstances.sections = new Chart(ctxSec, {
+                type: 'bar',
+                data: {
+                    labels: data.sections.labels,
+                    datasets: [{
+                        label: 'Публикации',
+                        data: data.sections.values,
+                        backgroundColor: '#17a2b8'
+                    }]
+                },
+                options: { plugins: { title: { display: true, text: 'Публикации по разделам' } } }
+            });
+        }
+
+        // timeline
+        const ctxTime = document.getElementById('adminTimelineChart')?.getContext('2d');
+        if (ctxTime && data.timeline) {
+            chartInstances.timeline = new Chart(ctxTime, {
+                type: 'line',
+                data: {
+                    labels: data.timeline.labels,
+                    datasets: [
+                        { label: 'Статьи', data: data.timeline.articles, borderColor: '#007bff', fill: false },
+                        { label: 'Тесты', data: data.timeline.news, borderColor: '#28a745', fill: false }
+                    ]
+                },
+                options: { plugins: { title: { display: true, text: 'Динамика добавления статей и тестов' } } }
+            });
+        }
+
+        // activity
+        const ctxAct = document.getElementById('adminActivityChart')?.getContext('2d');
+        if (ctxAct && data.activity) {
+            chartInstances.activity = new Chart(ctxAct, {
+                type: 'bar',
+                data: {
+                    labels: data.activity.labels,
+                    datasets: [
+                        { label: 'Материалы', data: data.activity.materials, backgroundColor: '#007bff' },
+                        { label: 'Тесты', data: data.activity.tests, backgroundColor: '#ffc107' },
+                        { label: 'Комментарии', data: data.activity.comments, backgroundColor: '#28a745' }
+                    ]
+                },
+                options: { plugins: { title: { display: true, text: 'Активность пользователей' } } }
+            });
+        }
+
+        // publications
+        const ctxPub = document.getElementById('adminPublicationsChart')?.getContext('2d');
+        if (ctxPub && data.publications) {
+            chartInstances.publications = new Chart(ctxPub, {
+                type: 'pie',
+                data: {
+                    labels: data.publications.labels,
+                    datasets: [{
+                        data: data.publications.values,
+                        backgroundColor: ['#fd7e14', '#20c997', '#6f42c1']
+                    }]
+                },
+                options: { plugins: { title: { display: true, text: 'Типы публикаций' } } }
+            });
+        }
+
+        // popularity
+        const ctxPop = document.getElementById('adminPopularityChart')?.getContext('2d');
+        if (ctxPop && data.popularity) {
+            chartInstances.popularity = new Chart(ctxPop, {
+                type: 'bar',
+                data: {
+                    labels: data.popularity.labels,
+                    datasets: [
+                        { label: 'Просмотры', data: data.popularity.views, backgroundColor: '#dc3545' },
+                        { label: 'Избранное', data: data.popularity.favorites, backgroundColor: '#ffc107' }
+                    ]
+                },
+                options: { plugins: { title: { display: true, text: 'Популярность материалов' } } }
+            });
+        }
+    }
+
+    // ===== Основная функция: запрос данных и обновление графиков =====
+    function generateReport() {
+        const period = document.getElementById('reportPeriod').value;
+        const reportType = document.getElementById('reportType').value;
+        let dateFrom = '';
+        let dateTo = '';
+        if (period === 'custom') {
+            dateFrom = document.getElementById('dateFrom').value || '';
+            dateTo = document.getElementById('dateTo').value || '';
+            if (!dateFrom || !dateTo) {
+                alert('Для произвольного периода укажите обе даты.');
+                return;
+            }
+        }
+
+        // Показываем только один блок (тот, что выбран)
+        showOnlyChart(reportType);
+
+        // Отправляем AJAX
+        fetch(`?handler=ReportData&period=${period}&reportType=${reportType}&dateFrom=${dateFrom}&dateTo=${dateTo}`)
+            .then(response => {
+                if (!response.ok) throw new Error('Ошибка сети');
+                return response.json();
+            })
+            .then(data => {
+                // Уничтожаем старые графики
+                destroyAllCharts();
+                // Рисуем новые
+                renderCharts(data, reportType);
+            })
+            .catch(error => {
+                console.error('Ошибка загрузки данных:', error);
+                alert('Не удалось загрузить данные для отчёта');
+            });
+    }
+
+    // ===== Инициализация при загрузке страницы =====
+    document.addEventListener('DOMContentLoaded', function() {
+        const initialData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ReportChartData));
+        const initialType = '@Model.ReportType';
+        if (initialData) {
+            showOnlyChart(initialType);
+            renderCharts(initialData, initialType);
+        }
+
+        // Автогенерация при изменении типа отчёта или периода (по желанию)
+        document.getElementById('reportType').addEventListener('change', generateReport);
+        document.getElementById('reportPeriod').addEventListener('change', function() {
+            toggleCustomDate();
+            generateReport();
+        });
+    });
+</script>
