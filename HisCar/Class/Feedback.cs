@@ -15,7 +15,7 @@ public class Feedback
     public string Type { get; set; } = string.Empty; // "suggestion", "bug_report", "comment"
 
     [JsonPropertyName("status")]
-    public string Status { get; set; } = string.Empty; // "pending", "resolved", "rejected"
+    public string Status { get; set; } = "pending"; // "pending", "resolved", "rejected"
 
     [JsonPropertyName("created_at")]
     public DateTime CreatedAt { get; set; }

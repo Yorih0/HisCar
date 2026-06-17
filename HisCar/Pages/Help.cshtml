@@ -1,0 +1,293 @@
+@page
+@model HisCar.Pages.HelpModel
+@{
+    ViewData["Title"] = "Руководство пользователя";
+}
+
+<link rel="stylesheet" href="~/css/help.css" asp-append-version="true" />
+
+<div class="help-page">
+    <!-- ЗАГОЛОВОК -->
+    <h1>Руководство пользователя</h1>
+    <p class="help-subtitle">Система управления автомобильным контентом "AutoHistory"</p>
+
+    <!-- ============================================ -->
+    <!-- РАЗДЕЛ 1: ОБЩИЕ СВЕДЕНИЯ -->
+    <!-- ============================================ -->
+    <section class="faq">
+        <h2>1. Общие сведения</h2>
+        <div class="help-content">
+            <div class="info-block">
+                <span class="info-label">Наименование приложения:</span>
+                <span class="info-value">"HisCar" - веб-платформа энциклопедия об автомобилях</span>
+            </div>
+            <div class="info-block">
+                <span class="info-label">Разработчик:</span>
+                <span class="info-value">Ivan Zhilinsliy</span>
+            </div>
+            <div class="info-block">
+                <span class="info-label">Версия:</span>
+                <span class="info-value">1</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- РАЗДЕЛ 2: НАЗНАЧЕНИЕ И УСЛОВИЯ ПРИМЕНЕНИЯ -->
+    <!-- ============================================ -->
+    <section class="faq">
+        <h2>2. Назначение и условия применения</h2>
+        <div class="help-content">
+            <p class="help-section-title">Назначение приложения:</p>
+            <ul class="help-list">
+                <li>Предоставление каталогизированной информации об автомобилях: необычные, провальные, легендарные, автомобили из кино, новости индустрии</li>
+                <li>Возможность добавления пользовательских материалов через веб-интерфейс</li>
+                <li>Тестирование знаний пользователей по материалам сайта</li>
+                <li>Формирование статистических отчетов с визуализацией данных</li>
+            </ul>
+
+            <p class="help-section-title" style="margin-top:1.5rem;">Минимальные системные требования:</p>
+            <ul class="help-list">
+                <li>Операционная система: Windows 7/8/10/11, macOS 10.14+, Linux (Ubuntu 18.04+)</li>
+                <li>Браузер: Google Chrome 90+, Mozilla Firefox 88+, Safari 14+, Microsoft Edge 90+</li>
+                <li>Стабильное интернет-соединение (скорость от 1 Мбит/с)</li>
+                <li>Разрешение экрана: от 1024x768 пикселей</li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- РАЗДЕЛ 3: ОПИСАНИЕ ОСНОВНЫХ ФУНКЦИЙ -->
+    <!-- ============================================ -->
+    <section class="faq">
+        <h2>3. Описание основных функций</h2>
+        <div class="help-content">
+            <div class="function-grid">
+                <div class="function-item">
+                    <span class="function-number">3.1</span>
+                    <div class="function-text">
+                        <strong>Каталог информации</strong>
+                        <p>Просмотр разделов: необычные автомобили, провальные автомобили, легендарные автомобили, автомобили из кино и новости автомобильной индустрии</p>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-number">3.2</span>
+                    <div class="function-text">
+                        <strong>Детальный просмотр</strong>
+                        <p>Отображение полной информации об автомобиле</p>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-number">3.3</span>
+                    <div class="function-text">
+                        <strong>Добавление материалов</strong>
+                        <p>Возможность добавления пользователями собственных статей и историй об автомобилях через веб-интерфейс</p>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-number">3.4</span>
+                    <div class="function-text">
+                        <strong>Полнотекстовый поиск</strong>
+                        <p>Поиск по названиям материала и ключевым словам из основного текста</p>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-number">3.5</span>
+                    <div class="function-text">
+                        <strong>Фильтрация информации</strong>
+                        <p>Фильтрация по категориям автомобилей</p>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-number">3.6</span>
+                    <div class="function-text">
+                        <strong>Навигация и избранное</strong>
+                        <p>Система навигации по разделам приложения и возможность добавления материалов в избранное</p>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-number">3.7</span>
+                    <div class="function-text">
+                        <strong>Модуль тестирования</strong>
+                        <p>Тестирование знаний пользователей по материалам сайта с автоматической проверкой ответов</p>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-number">3.8</span>
+                    <div class="function-text">
+                        <strong>Смена оформления</strong>
+                        <p>Возможность изменения оформления интерфейса (светлая и тёмная тема)</p>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-number">3.9</span>
+                    <div class="function-text">
+                        <strong>Обратная связь</strong>
+                        <p>Форма обратной связи для отправки комментариев и предложений</p>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-number">3.10</span>
+                    <div class="function-text">
+                        <strong>Администрирование</strong>
+                        <p>Просмотр, поиск, сортировка, фильтрация, добавление, редактирование и удаление данных администраторами системы</p>
+                    </div>
+                </div>
+                <div class="function-item">
+                    <span class="function-number">3.11</span>
+                    <div class="function-text">
+                        <strong>Статистические отчеты</strong>
+                        <p>Формирование отчетов с визуализацией данных в виде диаграмм и графиков</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- РАЗДЕЛ 4: АВАРИЙНЫЕ СИТУАЦИИ -->
+    <!-- ============================================ -->
+    <section class="faq">
+        <h2>4. Аварийные ситуации</h2>
+        <div class="help-content">
+            <div class="error-item" onclick="toggleError(this)">
+                <div class="error-header">
+                    <span>Отсутствие интернет-соединения</span>
+                    <span class="error-toggle">▼</span>
+                </div>
+                <div class="error-body">
+                    <p><strong>Признаки:</strong> Страницы не загружаются, отображается сообщение об ошибке сети.</p>
+                    <p><strong>Действия пользователя:</strong></p>
+                    <ul>
+                        <li>Проверьте подключение к интернету</li>
+                        <li>Перезагрузите роутер или модем</li>
+                        <li>Попробуйте открыть приложение через другой браузер</li>
+                        <li>Если проблема сохраняется, обратитесь к системному администратору</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="error-item" onclick="toggleError(this)">
+                <div class="error-header">
+                    <span>Ошибка при сохранении материала</span>
+                    <span class="error-toggle">▼</span>
+                </div>
+                <div class="error-body">
+                    <p><strong>Признаки:</strong> При попытке сохранить материал появляется сообщение об ошибке.</p>
+                    <p><strong>Действия пользователя:</strong></p>
+                    <ul>
+                        <li>Проверьте заполнение всех обязательных полей</li>
+                        <li>Убедитесь, что размер загружаемых изображений не превышает 10 МБ</li>
+                        <li>Проверьте формат загружаемых файлов (URL)</li>
+                        <li>Попробуйте сохранить материал позже</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="error-item" onclick="toggleError(this)">
+                <div class="error-header">
+                    <span>Некорректное отображение страницы</span>
+                    <span class="error-toggle">▼</span>
+                </div>
+                <div class="error-body">
+                    <p><strong>Признаки:</strong> Элементы интерфейса отображаются с искажениями, нарушена вёрстка.</p>
+                    <p><strong>Действия пользователя:</strong></p>
+                    <ul>
+                        <li>Очистите кэш браузера</li>
+                        <li>Обновите страницу (Ctrl+F5)</li>
+                        <li>Проверьте использование поддерживаемой версии браузера</li>
+                        <li>Отключите расширения браузера, которые могут блокировать загрузку стилей</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="error-item" onclick="toggleError(this)">
+                <div class="error-header">
+                    <span>Проблемы с авторизацией</span>
+                    <span class="error-toggle">▼</span>
+                </div>
+                <div class="error-body">
+                    <p><strong>Признаки:</strong> Невозможно войти в систему, появляется сообщение о неверном логине или пароле.</p>
+                    <p><strong>Действия пользователя:</strong></p>
+                    <ul>
+                        <li>Проверьте правильность ввода логина и пароля (учтите регистр символов)</li>
+                        <li>Используйте функцию "Восстановление пароля"</li>
+                        <li>Убедитесь, что клавиша Caps Lock выключена</li>
+                        <li>При повторных проблемах обратитесь в службу поддержки</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="error-item" onclick="toggleError(this)">
+                <div class="error-header">
+                    <span>Медленная работа приложения</span>
+                    <span class="error-toggle">▼</span>
+                </div>
+                <div class="error-body">
+                    <p><strong>Признаки:</strong> Долгая загрузка страниц, задержки при выполнении операций.</p>
+                    <p><strong>Действия пользователя:</strong></p>
+                    <ul>
+                        <li>Закройте неиспользуемые вкладки браузера</li>
+                        <li>Проверьте скорость интернет-соединения</li>
+                        <li>Очистите кэш и временные файлы браузера</li>
+                        <li>Используйте функцию фильтрации для уменьшения объёма отображаемых данных</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- ОБРАТНАЯ СВЯЗЬ -->
+    <!-- ============================================ -->
+    <section class="feedback-section">
+        <h2>Обратная связь</h2>
+        <form method="post" asp-antiforgery="true" novalidate>
+            <div class="form-row">
+                <label asp-for="Input.Type">Тип обращения</label>
+                <select asp-for="Input.Type" class="input-select">
+                    <option value="suggestion">Предложение</option>
+                    <option value="bug_report">Сообщение об ошибке</option>
+                    <option value="comment">Комментарий</option>
+                </select>
+                <span asp-validation-for="Input.Type" class="field-validation"></span>
+            </div>
+
+            <div class="form-row">
+                <label asp-for="Input.Content">Сообщение</label>
+                <textarea asp-for="Input.Content" rows="6" class="input-textarea" placeholder="Опишите вашу проблему или предложение..."></textarea>
+                <span asp-validation-for="Input.Content" class="field-validation"></span>
+            </div>
+
+            <div class="form-row">
+                <button type="submit" class="btn-send">Отправить</button>
+            </div>
+        </form>
+
+        @if (Model.ResultMessage != null)
+        {
+            <div class="result">@Model.ResultMessage</div>
+        }
+    </section>
+</div>
+
+<script>
+    function toggleError(element) {
+        const body = element.querySelector('.error-body');
+        const toggle = element.querySelector('.error-toggle');
+
+        if (body.style.maxHeight) {
+            body.style.maxHeight = null;
+            toggle.textContent = '▼';
+            element.classList.remove('expanded');
+        } else {
+            body.style.maxHeight = body.scrollHeight+50+ + 'px';
+            toggle.textContent = '▲';
+            element.classList.add('expanded');
+        }
+    }
+</script>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>

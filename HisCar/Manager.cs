@@ -12,6 +12,5 @@
     public static UserActivityRepository UserActivityRepository { get; } = new UserActivityRepository("UserActivities.json");
     public static FeedbackRepository FeedbackRepository { get; } = new FeedbackRepository("Feedbacks.json");
     public static ResultTestRepository ResultTestRepository { get; } = new ResultTestRepository("ResultTests.json");
-    public static StatisticsRepository StatisticsRepository { get; } = new StatisticsRepository("Statistics.json");
     public static TypeBodyRepository TypeBodyRepository { get; } = new TypeBodyRepository("TypeBodies.json");
 }

@@ -95,7 +95,7 @@
                                 @if (Model.IsOwner)
                                 {
                                     <button class="material-link" onclick="toggleEditForm(@m.Id)">Редактировать статью</button>
-                                    <a asp-page="/Tests" asp-route-materialId="@m.Id" class="material-link">Управление тестами</a>
+                                    <a asp-page="/Test" asp-route-materialId="@m.Id" class="material-link">Управление тестами</a>
                                     <form method="post" asp-page-handler="DeleteMaterial" style="display: inline;" onsubmit="return confirm('Удалить статью навсегда?');">
                                         <input type="hidden" name="materialId" value="@m.Id" />
                                         <button type="submit" class="material-link delete-button">Удалить</button>
@@ -181,7 +181,7 @@
                                         <span>@test.Title</span>
                                         <span class="test-status">@(test.Status == "verified" ? "Активен" : test.Status == "pending" ? "На модерации" : "Отклонён")</span>
                                         <a asp-page="/TakeTest" asp-route-id="@test.Id" class="material-link">Пройти</a>
-                                        <a asp-page="/Tests" asp-route-materialId="@test.MaterialId" class="material-link">Управлять</a>
+                                        <a asp-page="/Test" asp-route-materialId="@test.MaterialId" class="material-link">Управлять</a>
                                     </div>
                                 }
                             </div>

@@ -9,6 +9,7 @@ public class AdminModel : PageModel
     public List<Material> Materials { get; set; } = new();
     public List<Test> Tests { get; set; } = new();
     public List<Comment> Comments { get; set; } = new();
+    public List<Feedback> Feedbacks { get; set; } = new();
 
     // Новые свойства для отчётности
     public string ReportPeriod { get; set; } = "week";
@@ -65,9 +66,17 @@ public class AdminModel : PageModel
         }
 
         ReportChartData = GenerateAdminReport(ReportDateFrom, ReportDateTo);
+        // load feedbacks
+        Feedbacks = Manager.FeedbackRepository.GetAll().OrderByDescending(f => f.CreatedAt).ToList();
         // -------------------------
 
         return Page();
+    }
+
+    public IActionResult OnPostLogout()
+    {
+        Response.Cookies.Delete("jwt");
+        return RedirectToPage("/Index");
     }
 
     public IActionResult OnPostVerifyMaterial(int materialId)
@@ -109,6 +118,32 @@ public class AdminModel : PageModel
     {
         Manager.CommentRepository.Reject(commentId);
         PopupMessage = "Комментарий отклонён";
+        return RedirectToPage();
+    }
+
+    public IActionResult OnPostUpdateFeedbackStatus(int id, string status)
+    {
+        var token = Request.Cookies["jwt"];
+        var currentId = Manager.JwtService.GetUserId(token) ?? 0;
+        if (currentId == 0) return RedirectToPage("/Index");
+        var user = Manager.UserRepository.GetById(currentId);
+        if (user == null || user.Role != "admin") return RedirectToPage("/Index");
+
+        Manager.FeedbackRepository.UpdateStatus(id, status);
+        PopupMessage = "Статус изменён";
+        return RedirectToPage();
+    }
+
+    public IActionResult OnPostDeleteFeedback(int id)
+    {
+        var token = Request.Cookies["jwt"];
+        var currentId = Manager.JwtService.GetUserId(token) ?? 0;
+        if (currentId == 0) return RedirectToPage("/Index");
+        var user = Manager.UserRepository.GetById(currentId);
+        if (user == null || user.Role != "admin") return RedirectToPage("/Index");
+
+        Manager.FeedbackRepository.Delete(id);
+        PopupMessage = "Обращение удалено";
         return RedirectToPage();
     }
 

@@ -21,7 +21,15 @@
             <div class="material-meta">
                 @foreach (var tag in Model.Tags)
                 {
-                    <div class="meta-item">@tag</div>
+                    if (tag.Contains("youtube.com"))
+                    {
+                        <div class="meta-item"><a href="@tag" target="_blank">Ссылка на видео</a></div>
+                    }
+                    else
+                    {
+                        <div class="meta-item">@tag</div>
+                    }
+                    
                 }
             </div>
 

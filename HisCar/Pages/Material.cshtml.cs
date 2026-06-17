@@ -50,6 +50,20 @@ public class MaterialModel : PageModel
         ImageUrls = material.ImageUrls ?? new List<string>();
 
         Tags = new List<string>();
+        var Status = material.Status;
+        if(Status == MaterialStatus.Pending)
+        {
+            Tags.Add("На модерации");
+        } else if (Status == MaterialStatus.Rejected)
+        {
+            Tags.Add("Отклонено");
+        }
+        var video = material.VideoUrls.FirstOrDefault();
+        if(video != null)
+        {
+            Tags.Add(video);
+        }
+        
         if (!string.IsNullOrEmpty(material.Manufacturer)) Tags.Add(material.Manufacturer);
         if (material.Year.HasValue) Tags.Add(material.Year.Value.ToString());
         foreach (var categoryId in material.CategoryIds ?? new List<int>())
